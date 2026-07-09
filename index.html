@@ -15,6 +15,7 @@
             align-items: center;
             padding: 10px;
             font-family: Arial, sans-serif;
+            min-height: 100vh;
         }
 
         .form-wrapper {
@@ -41,7 +42,6 @@
             border: 1px solid #000;
             background: #fff;
             box-sizing: border-box;
-            /* Yahan transform ki zarurat nahi hogi kyunki JS se permanent caps kar diya hai */
             font-weight: bold;
         }
 
@@ -76,6 +76,7 @@
             text-align: center;
             width: 90%;
             max-width: 600px;
+            margin-bottom: 80px;
         }
 
         canvas {
@@ -91,10 +92,63 @@
         .clear { background: #e74c3c; color: white; }
         .apply { background: #2ecc71; color: white; }
         .download { background: #3498db; color: white; width: 100%; max-width: 300px; }
+
+        .main-header {
+            background: #ffffff;
+            width: 100%;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            border-bottom: 3px solid #3498db;
+        }
+
+        .header-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo-area h1 { margin: 0; font-size: 24px; color: #2c3e50; letter-spacing: 1px; }
+        .logo-area h1 span { color: #3498db; font-weight: bold; }
+        .logo-area p { margin: 0; font-size: 12px; color: #7f8c8d; text-transform: uppercase; font-weight: bold; }
+        .header-right { text-align: right; }
+        #live-clock { font-family: 'Courier New', Courier, monospace; font-size: 18px; font-weight: bold; color: #2c3e50; }
+        .status-badge { font-size: 11px; background: #2ecc71; color: white; padding: 2px 8px; border-radius: 12px; display: inline-block; margin-top: 5px; text-transform: uppercase; }
+
+        .footer {
+            background: #1a1a1a;
+            color: #ffffff;
+            padding: 40px 10px;
+            width: 100%;
+            margin-top: auto;
+            text-align: center;
+            border-top: 3px solid #3498db;
+        }
+
+        .footer-content { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 25px; }
+        .contact-info p { font-size: 18px; margin-bottom: 10px; font-weight: bold; color: #bdc3c7; }
+        .social-links { display: flex; gap: 25px; }
+        .social-links a { transition: all 0.3s ease; }
+        .social-links a:hover { transform: scale(1.2) rotate(5deg); }
+        .social-links img { width: 40px; height: 40px; }
+        .credits { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; width: 80%; }
+        .credits p { font-size: 13px; color: #7f8c8d; margin: 5px 0; }
+        .designer { font-size: 16px !important; letter-spacing: 1.5px; color: #ffffff !important; }
+        .designer span { color: #3498db; font-weight: bold; text-transform: uppercase; }
+
+        @media (max-width: 600px) {
+            .header-content { flex-direction: column; text-align: center; gap: 10px; }
+            .header-right { text-align: center; }
+            .footer { padding: 30px 10px; }
+            .social-links { gap: 20px; }
+        }
     </style>
 </head>
 <body>
-    <!-- Professional Header -->
+
 <header class="main-header">
     <div class="header-content">
         <div class="logo-area">
@@ -108,116 +162,18 @@
     </div>
 </header>
 
-<style>
-    .main-header {
-        background: #ffffff;
-        width: 100%;
-        padding: 15px 0;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        margin-bottom: 30px;
-        border-bottom: 3px solid #3498db;
-    }
-
-    .header-content {
-        max-width: 1000px;
-        margin: 0 auto;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 0 20px;
-    }
-
-    .logo-area h1 {
-        margin: 0;
-        font-size: 24px;
-        color: #2c3e50;
-        letter-spacing: 1px;
-    }
-
-    .logo-area h1 span {
-        color: #3498db;
-        font-weight: bold;
-    }
-
-    .logo-area p {
-        margin: 0;
-        font-size: 12px;
-        color: #7f8c8d;
-        text-transform: uppercase;
-        font-weight: bold;
-    }
-
-    .header-right {
-        text-align: right;
-    }
-
-    #live-clock {
-        font-family: 'Courier New', Courier, monospace;
-        font-size: 18px;
-        font-weight: bold;
-        color: #2c3e50;
-    }
-
-    .status-badge {
-        font-size: 11px;
-        background: #2ecc71;
-        color: white;
-        padding: 2px 8px;
-        border-radius: 12px;
-        display: inline-block;
-        margin-top: 5px;
-        text-transform: uppercase;
-    }
-
-    /* Mobile scaling */
-    @media (max-width: 600px) {
-        .header-content {
-            flex-direction: column;
-            text-align: center;
-            gap: 10px;
-        }
-        .header-right {
-            text-align: center;
-        }
-    }
-</style>
-
-<script>
-    // Live clock function
-    function updateClock() {
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString();
-        document.getElementById('live-clock').innerText = timeStr;
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-</script>
-
 <div class="form-wrapper">
     <div id="capture-area">
-        <input type="text" class="withbank medium">
+        <input type="text" class="withbank medium" id="amt-word-field" placeholder="AMOUNT IN WORDS" readonly>
         <input type="checkbox" class="checkbox" style="top:125px; left:177px;">
         <input type="text" class="ref1 medium">
         <input type="text" class="ref2 medium">
         <input type="text" class="name1 medium">
         <input type="text" class="name2 medium">
-        <input type="text" class="name3 medium">
+        <input type="text" class="name3 medium" id="amt-num-field" placeholder="₹ AMOUNT">
         <input type="text" class="mobile-plain" maxlength="10" placeholder="MOBILE NO">
 
-        <img id="main-sig-img" class="sig-overlay">
-
-        <script>
-            const drawGrid = (top, left, count, gap) => {
-                for(let i=0; i<count; i++){
-                    document.write(`<input maxlength="1" class="small auto" style="top:${top}px; left:${left+(i*gap)}px;">`);
-                }
-            };
-            drawGrid(32, 768, 8, 23);   // Date
-            drawGrid(126, 544, 18, 22.5); // Account
-            drawGrid(159, 701, 11, 23); // IFSC
-            drawGrid(349, 105, 8, 17);   // From Date
-            drawGrid(377, 105, 8, 17);   // To Date
-        </script>
+        <img id="main-sig-img" class="sig-overlay" alt="Signature">
     </div>
 </div>
 
@@ -231,7 +187,126 @@
     </div>
 </div>
 
+<footer class="footer">
+    <div class="footer-content">
+        <div class="contact-info">
+            <p>Connect with me:</p>
+            <div class="social-links">
+                <a href="https://wa.me/919507352847" target="_blank" title="WhatsApp">
+                    <img src="https://img.icons8.com/color/48/whatsapp--v1.png" alt="WhatsApp"/>
+                </a>
+                <a href="mailto:Mahfuzsiddique4way@gmail.com" title="Email">
+                    <img src="https://img.icons8.com/color/48/gmail-new.png" alt="Email"/>
+                </a>
+                <a href="https://instagram.com/mahfuzsidd" target="_blank" title="Instagram">
+                    <img src="https://img.icons8.com/color/48/instagram-new.png" alt="Instagram"/>
+                </a>
+            </div>
+        </div>
+        <div class="credits">
+            <p>© 2026 Pura Cricket League & NACH Tool</p>
+            <p class="designer">Designed by <span>Mahfuz Siddiqui</span></p>
+        </div>
+    </div>
+</footer>
+
 <script>
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('live-clock').innerText = now.toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    const captureArea = document.getElementById('capture-area');
+    const createGrid = (top, left, count, gap, groupClass) => {
+        for(let i=0; i<count; i++){
+            const input = document.createElement('input');
+            input.maxLength = 1;
+            input.className = `small auto ${groupClass}`;
+            input.style.top = `${top}px`;
+            input.style.left = `${left + (i * gap)}px`;
+            captureArea.appendChild(input);
+        }
+    };
+    
+    createGrid(32, 768, 8, 23, 'g-date');   
+    createGrid(126, 544, 18, 22.5, 'g-acc'); 
+    createGrid(159, 701, 11, 23, 'g-ifsc'); 
+    createGrid(349, 105, 8, 17, 'g-fdate'); 
+    createGrid(377, 105, 8, 17, 'g-tdate'); 
+
+    function autoFillDates() {
+        const today = new Date();
+        const dd = String(today.getDate()).padStart(2, '0');
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const yyyy = String(today.getFullYear());
+        const dateStr = dd + mm + yyyy;
+
+        const dateInputs = document.querySelectorAll('.g-date');
+        dateInputs.forEach((input, index) => {
+            if(dateStr[index]) input.value = dateStr[index];
+        });
+
+        const fdateInputs = document.querySelectorAll('.g-fdate');
+        fdateInputs.forEach((input, index) => {
+            if(dateStr[index]) input.value = dateStr[index];
+        });
+    }
+    autoFillDates();
+
+    // --- NUMBER TO WORDS WITH PERFECT SPACING & RUPEES ONLY ---
+    const numToWords = (num) => {
+        const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ', 'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
+        const b = ['', '', 'Twenty ', 'Thirty ', 'Forty ', 'Fifty ', 'Sixty ', 'Seventy ', 'Eighty ', 'Ninety '];
+        
+        num = Math.floor(num);
+        if (num === 0) return 'Zero Rupees Only';
+        
+        const splitNum = (n) => {
+            if (n < 20) return a[n];
+            return b[Math.floor(n / 10)] + a[n % 10];
+        };
+
+        const convert = (n) => {
+            let str = '';
+            if (n >= 10000000) { str += convert(Math.floor(n / 10000000)) + 'Crore '; n %= 10000000; }
+            if (n >= 100000) { str += convert(Math.floor(n / 100000)) + 'Lakh '; n %= 100000; }
+            if (n >= 1000) { str += convert(Math.floor(n / 1000)) + 'Thousand '; n %= 1000; }
+            if (n >= 100) { str += splitNum(Math.floor(n / 100)) + 'Hundred '; n %= 100; }
+            if (n > 0) str += splitNum(n);
+            return str;
+        };
+        
+        return (convert(num) + 'Rupees Only').toUpperCase().replace(/\s+/g, ' ').trim();
+    };
+
+    // Indian Currency Formatter (e.g., 50,000)
+    function formatIndianCurrency(numStr) {
+        let cleanNum = numStr.replace(/[^0-9]/g, '');
+        if (!cleanNum) return '';
+        
+        let lastThree = cleanNum.substring(cleanNum.length - 3);
+        let otherBits = cleanNum.substring(0, cleanNum.length - 3);
+        if (otherBits !== '') {
+            lastThree = ',' + lastThree;
+        }
+        return otherBits.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + lastThree;
+    }
+
+    document.getElementById('amt-num-field').addEventListener('input', function(e) {
+        let rawValue = this.value.replace(/[^0-9]/g, ''); 
+        
+        if (rawValue) {
+            this.value = formatIndianCurrency(rawValue);
+            const val = parseInt(rawValue);
+            document.getElementById('amt-word-field').value = numToWords(val);
+        } else {
+            this.value = '';
+            document.getElementById('amt-word-field').value = '';
+        }
+    });
+
     const canvas = document.getElementById('sig-canvas');
     const ctx = canvas.getContext('2d');
     let drawing = false;
@@ -271,176 +346,94 @@
     function saveSignature() {
         const dataURL = canvas.toDataURL();
         const img = document.getElementById('main-sig-img');
-        img.src = dataURL; img.style.display = 'block';
+        img.src = dataURL; 
+        img.style.display = 'block';
     }
 
     function downloadJPG() {
         const area = document.getElementById('capture-area');
+        let fileName = 'NACH_Form_Filled.jpg';
+        const allInputs = document.querySelectorAll('input[type="text"]');
+        const regex = /^LA54\d{4}$/; 
+
+        for (let input of allInputs) {
+            let val = input.value.trim().toUpperCase();
+            if (regex.test(val)) {
+                fileName = val + '.jpg';
+                break;
+            }
+        }
+
         html2canvas(area, { useCORS: true, scale: 2 }).then(canvas => {
             const link = document.createElement('a');
-            link.download = 'NACH_Form_Filled.jpg';
+            link.download = fileName;
             link.href = canvas.toDataURL("image/jpeg", 0.9);
             link.click();
         });
     }
 
-    // UPDATED LOGIC FOR COPY-PASTE AND UPPERCASE
     document.addEventListener("input", function(e){
-        // Permanent Uppercase for all inputs
+        if (!e.target.matches('input')) return;
+        if (e.target.id === 'amt-num-field') return; 
         e.target.value = e.target.value.toUpperCase();
 
-        if(e.target.classList.contains("auto") && e.target.value.length == 1){
-            let next = e.target.nextElementSibling;
-            if(next && next.classList.contains("auto")) next.focus();
+        if(e.target.classList.contains("auto") && e.target.value.length === 1){
+            let currentClasses = Array.from(e.target.classList);
+            let groupClass = currentClasses.find(c => c.startsWith('g-'));
+            let groupInputs = Array.from(document.querySelectorAll(`.${groupClass}`));
+            let currentIndex = groupInputs.indexOf(e.target);
+            
+            if(currentIndex !== -1 && groupInputs[currentIndex + 1]) {
+                groupInputs[currentIndex + 1].focus();
+            }
         }
     });
 
     document.addEventListener("keydown", function(e){
         if(e.target.classList.contains("auto")){
-            if(e.key==="Backspace" && e.target.value===""){
-                let prev = e.target.previousElementSibling;
-                if(prev && prev.classList.contains("auto")) prev.focus();
+            if(e.key === "Backspace" && e.target.value === ""){
+                let currentClasses = Array.from(e.target.classList);
+                let groupClass = currentClasses.find(c => c.startsWith('g-'));
+                let groupInputs = Array.from(document.querySelectorAll(`.${groupClass}`));
+                let currentIndex = groupInputs.indexOf(e.target);
+                
+                if(currentIndex > 0) {
+                    groupInputs[currentIndex - 1].focus();
+                }
             }
         }
     });
 
-    // PASTE LOGIC FOR GRID BOXES
     document.addEventListener("paste", function(e) {
         if (e.target.classList.contains("auto")) {
-            e.preventDefault();
-            const pasteData = (e.clipboardData || window.clipboardData).getData('text').toUpperCase();
-            let currentInput = e.target;
-            
-            for (let i = 0; i < pasteData.length; i++) {
-                if (currentInput && currentInput.classList.contains("auto")) {
-                    currentInput.value = pasteData[i];
-                    currentInput = currentInput.nextElementSibling;
-                } else {
-                    break;
+            let currentClasses = Array.from(e.target.classList);
+            let groupClass = currentClasses.find(c => c.startsWith('g-'));
+
+            if (groupClass === 'g-acc' || groupClass === 'g-ifsc') {
+                e.preventDefault();
+                
+                let clipboardData = (e.clipboardData || window.clipboardData);
+                let pasteData = clipboardData.getData('text').toUpperCase().replace(/\s/g, '');
+                
+                let groupInputs = Array.from(document.querySelectorAll(`.${groupClass}`));
+                let currentIndex = groupInputs.indexOf(e.target);
+                
+                if (currentIndex !== -1) {
+                    for (let i = 0; i < pasteData.length; i++) {
+                        let targetInput = groupInputs[currentIndex + i];
+                        if (targetInput) {
+                            targetInput.value = pasteData[i];
+                        } else {
+                            break;
+                        }
+                    }
+                    let finalIdx = Math.min(currentIndex + pasteData.length, groupInputs.length - 1);
+                    if (groupInputs[finalIdx]) groupInputs[finalIdx].focus();
                 }
             }
-            if (currentInput) currentInput.focus();
         }
     });
 </script>
-<!-- Final Personalized Footer -->
-<footer class="footer">
-    <div class="footer-content">
-        <div class="contact-info">
-            <p>Connect with me:</p>
-            <div class="social-links">
-                <!-- WhatsApp Link -->
-                <a href="https://wa.me/919507352847" target="_blank" title="WhatsApp">
-                    <img src="https://img.icons8.com/color/48/whatsapp--v1.png" alt="WhatsApp"/>
-                </a>
-                
-                <!-- Email Link -->
-                <a href="mailto:Mahfuzsiddique4way@gmail.com" title="Email">
-                    <img src="https://img.icons8.com/color/48/gmail-new.png" alt="Email"/>
-                </a>
-                
-                <!-- Instagram Link -->
-                <a href="https://instagram.com/mahfuzsidd" target="_blank" title="Instagram">
-                    <img src="https://img.icons8.com/color/48/instagram-new.png" alt="Instagram"/>
-                </a>
-            </div>
-        </div>
-        
-        <div class="credits">
-            <p>© 2026 Pura Cricket League & NACH Tool</p>
-            <p class="designer">Designed by <span>Mahfuz Siddiqui</span></p>
-        </div>
-    </div>
-</footer>
-
-<style>
-    .footer {
-        background: #1a1a1a; /* Sleek Dark Theme */
-        color: #ffffff;
-        padding: 40px 10px;
-        width: 100%;
-        margin-top: 60px;
-        text-align: center;
-        border-top: 3px solid #3498db;
-    }
-
-    .footer-content {
-        max-width: 1000px;
-        margin: 0 auto;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 25px;
-    }
-
-    .contact-info p {
-        font-size: 18px;
-        margin-bottom: 10px;
-        font-weight: bold;
-        color: #bdc3c7;
-    }
-
-    .social-links {
-        display: flex;
-        gap: 25px;
-    }
-
-    .social-links a {
-        transition: all 0.3s ease;
-    }
-
-    .social-links a:hover {
-        transform: scale(1.2) rotate(5deg);
-    }
-
-    .social-links img {
-        width: 40px;
-        height: 40px;
-    }
-
-    .credits {
-        border-top: 1px solid rgba(255,255,255,0.1);
-        padding-top: 20px;
-        width: 80%;
-    }
-
-    .credits p {
-        font-size: 13px;
-        color: #7f8c8d;
-        margin: 5px 0;
-    }
-
-    .designer {
-        font-size: 16px !important;
-        letter-spacing: 1.5px;
-        color: #ffffff !important;
-    }
-
-    .designer span {
-        color: #3498db;
-        font-weight: bold;
-        text-transform: uppercase;
-    }
-
-    /* Mobile responsiveness */
-    @media (max-width: 600px) {
-        .footer { padding: 30px 10px; }
-        .social-links { gap: 20px; }
-    }
-    /* Footer ko page ke sabse neeche rakhne aur spacing ke liye */
-body {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-}
-
-.sig-container {
-    margin-bottom: 80px; /* Signature box aur footer ke beech 80px ka gap */
-}
-
-.footer {
-    margin-top: auto; /* Isse footer hamesha screen ke bottom par rahega */
-}
-</style>
 </body>
 </html>
+
