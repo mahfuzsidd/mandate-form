@@ -1,439 +1,1047 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en-IN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NACH Final - JPG Download Version</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NACH Pro - Auto Debit Form Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 
-    <style>
-        body {
-            margin: 0;
-            background: #f2f2f2;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 10px;
-            font-family: Arial, sans-serif;
-            min-height: 100vh;
-        }
+<style>
+:root{
+  --ink:#0a0f1c;
+  --muted:#2f3a4d;
+  --accent:#1d4ed8;
+  --accent-ink:#ffffff;
+  --ok:#0f7a43;
+  --warn:#b45309;
+  --danger:#b42318;
+  --glass:rgba(255,255,255,.66);
+  --glass-strong:rgba(255,255,255,.82);
+  --edge:rgba(255,255,255,.95);
+  --line:rgba(15,26,51,.16);
+  --shadow:0 10px 34px rgba(30,50,90,.12), 0 1px 0 rgba(255,255,255,.9) inset;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{
+  min-height:100vh;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(900px 600px at 8% -10%, #dfe9fb 0%, transparent 60%),
+    radial-gradient(800px 600px at 100% 0%, #eae6fa 0%, transparent 55%),
+    linear-gradient(180deg,#f3f6fb 0%,#eaeff7 100%);
+  background-attachment:fixed;
+  display:flex;flex-direction:column;
+}
+.glass{
+  background:var(--glass);
+  border:1px solid var(--edge);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);
+  backdrop-filter:blur(22px) saturate(160%);
+}
+.topbar{
+  margin:16px 24px 0;padding:14px 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.logo h1{margin:0;font-size:24px;letter-spacing:.5px;font-weight:800}
+.logo h1 span{color:var(--accent)}
+.logo p{margin:2px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
+.top-right{display:flex;align-items:center;gap:14px}
+#live-clock{font-family:ui-monospace,Consolas,monospace;font-size:18px;font-weight:800}
+.badge{font-size:12px;font-weight:700;background:var(--ok);color:#fff;padding:4px 12px;border-radius:99px}
 
-        .form-wrapper {
-            width: 100%;
-            max-width: 1000px;
-            overflow-x: auto;
-            background: #fff;
-            padding: 10px;
-            box-shadow: 0 0 15px rgba(0,0,0,0.2);
-        }
+.layout{
+  align-content:start;
+  flex:1;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 410px;
+  gap:20px;
+  padding:20px 24px;
+  align-items:start;
+}
+.left,.right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{padding:18px}
+.card h3{margin:0 0 12px;font-size:16px;font-weight:800}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0;line-height:1.45}
 
-        #capture-area {
-            position: relative;
-            width: 1000px;
-            height: 460px;
-            background: url("https://i.postimg.cc/hjKmVm17/1000308827.jpg") no-repeat;
-            background-size: 100% 100%;
-            background-color: white;
-        }
+/* preview */
+#stage-host{width:100%}
+#stage{margin:0 auto;position:relative;overflow:hidden;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.18);background:#fff}
+#capture-area{
+  position:absolute;left:0;top:0;
+  width:1000px;height:460px;
+  background:#fff url("https://i.postimg.cc/hjKmVm17/1000308827.jpg") no-repeat;
+  background-size:100% 100%;
+  transform-origin:top left;
+}
+#capture-area input[type=text],#capture-area input:not([type]){
+  position:absolute;font-size:14px;border:1px solid #000;background:#fff;
+  box-sizing:border-box;font-weight:bold;color:#000;font-family:Arial,sans-serif;
+}
+#capture-area input.small{width:20px;height:22px;text-align:center;padding:0}
+#capture-area input.medium{height:24px;padding-left:4px}
+#capture-area input.checkbox{position:absolute;width:17px;height:16px;cursor:pointer;margin:0}
+.withbank{top:191px;left:180px;width:543px}
+.ref1{top:252px;left:180px;width:346px}
+.ref2{top:252px;left:604px;width:346px}
+.name1{top:420px;left:300px;width:210px}
+.name2{top:158px;left:180px;width:439px}
+.name3{top:190px;left:747px;width:203px}
+.mobile-plain{top:424px;left:128px;width:160px;height:24px;letter-spacing:2px;padding-left:4px}
+.sig-overlay{
+  position:absolute;display:none;object-fit:contain;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;
+}
+.sig-overlay.draggable:hover{outline:2px dashed var(--accent);outline-offset:2px}
+.sig-overlay.dragging{cursor:grabbing}
 
-        input {
-            position: absolute;
-            font-size: 14px;
-            border: 1px solid #000;
-            background: #fff;
-            box-sizing: border-box;
-            font-weight: bold;
-        }
+.bg-warning{
+  background:#fff4e0;border:1px solid #e0a040;color:#5a3300;font-weight:700;
+  border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px;line-height:1.5;
+}
+.bg-warning label{color:var(--accent);text-decoration:underline;cursor:pointer}
+.filebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px}
+.filebar .lbl{font-size:13px;font-weight:700;color:var(--muted)}
+.filebar b{font-size:16px;word-break:break-all}
+.chip{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:#0a0f1c;color:#fff}
+.chip.off{background:#5b6578}
 
-        .small { width: 20px; height: 22px; text-align: center; }
-        .medium { height: 24px; padding-left: 4px; }
-        .checkbox { width: 17px; height: 16px; cursor: pointer; }
+.acc-head{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  background:none;color:var(--ink);padding:0;border-radius:8px;font-size:16px;font-weight:800;
+}
+.acc-head:hover{transform:none;box-shadow:none}
+.acc-head .chev{transition:transform .2s;background:var(--glass-strong);border:1px solid var(--line);border-radius:99px;padding:5px;width:30px;height:30px}
+.acc-head[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#sig-body{margin-top:12px}
 
-        .withbank { top: 191px; left: 180px; width: 543px; }
-        .ref1 { top: 252px; left: 180px; width: 346px; }
-        .ref2 { top: 252px; left: 604px; width: 346px; }
-        .name1 { top: 420px; left: 300px; width: 210px; }
-        .name2 { top: 158px; left: 180px; width: 439px; }
-        .name3 { top: 190px; left: 747px; width: 203px; }
-        .mobile-plain { top: 424px; left: 128px; width: 160px; height: 24px; letter-spacing: 2px; }
+/* controls */
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:5px;flex:1 1 120px;min-width:0}
+.field label{font-size:12.5px;font-weight:800;color:var(--muted)}
+.ctl{
+  width:100%;padding:9px 11px;font-size:14px;font-weight:600;color:var(--ink);
+  background:var(--glass-strong);border:1px solid var(--line);border-radius:11px;outline:none;font-family:inherit;
+}
+.ctl:focus,button:focus-visible,.tab-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctl.bad{border-color:var(--danger);background:#fff1f0}
+.ctl.good{border-color:var(--ok)}
+button{
+  font-family:inherit;font-size:14px;font-weight:800;border:none;border-radius:11px;
+  padding:10px 16px;cursor:pointer;color:#fff;
+  transition:transform .12s ease,box-shadow .12s ease,opacity .12s;
+}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,30,60,.2)}
+button:disabled{opacity:.55;cursor:wait;transform:none}
+.b-primary{background:var(--accent)}
+.b-dark{background:#0f1a33}
+.b-ok{background:var(--ok)}
+.b-warn{background:var(--warn)}
+.b-danger{background:var(--danger)}
+.b-ghost{background:var(--glass-strong);color:var(--ink);border:1px solid var(--line)}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn-group>button{flex:1 1 auto}
 
-        .sig-overlay {
-            position: absolute;
-            width: 160px;
-            height: 55px;
-            pointer-events: none;
-            display: none;
-            top: 350px; 
-            left: 335px;
-        }
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab-btn{
+  flex:1;background:var(--glass-strong);color:var(--ink);border:1px solid var(--line);
+  padding:9px;border-radius:11px;font-weight:800;cursor:pointer;font-family:inherit;font-size:14px;
+}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.panel{display:none}
+.panel.active{display:block}
+#sig-canvas{
+  width:100%;height:190px;display:block;touch-action:none;
+  background:rgba(255,255,255,.95);border:1.5px solid var(--line);border-radius:12px;cursor:crosshair;
+}
+.cropper-box{width:100%;max-height:230px;margin:10px 0;background:#111;border-radius:12px;overflow:hidden;display:flex;justify-content:center}
+.cropper-box img{max-width:100%;max-height:230px;display:block}
+.slider{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;font-weight:700}
+.slider input{flex:1;accent-color:var(--accent)}
+.slider span.v{min-width:42px;text-align:right}
 
-        .sig-container {
-            margin-top: 25px;
-            background: #fff;
-            border: 2px solid #333;
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-            width: 90%;
-            max-width: 600px;
-            margin-bottom: 80px;
-        }
+/* saved customers */
+#cust-list{display:flex;flex-direction:column;gap:6px;max-height:170px;overflow:auto;margin-top:10px}
+.cust{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;
+  background:var(--glass-strong);border:1px solid var(--line);border-radius:11px;
+}
+.cust .nm{flex:1;min-width:0;font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cust .la{font-size:12px;font-weight:700;color:var(--muted)}
+.cust button{padding:5px 10px;font-size:12px}
 
-        canvas {
-            border: 1px solid #999;
-            background: #fff;
-            touch-action: none;
-            width: 100%;
-            height: 250px;
-        }
+/* dialog + toast */
+dialog{
+  border:1px solid var(--edge);border-radius:20px;padding:22px;max-width:480px;width:calc(100% - 32px);
+  background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 20px 60px rgba(20,30,60,.3);
+}
+dialog::backdrop{background:rgba(20,30,60,.35);backdrop-filter:blur(4px)}
+dialog h3{margin:0 0 10px}
+dialog ul{margin:0 0 6px;padding-left:20px;font-weight:600;line-height:1.7}
+dialog.wide{max-width:1100px;max-height:92vh;overflow:auto}
+#review-img{width:100%;display:block;border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:6px}
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:#0a0f1c;color:#fff;font-weight:700;padding:12px 20px;border-radius:14px;
+  opacity:0;pointer-events:none;transition:all .25s;z-index:99;max-width:90vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--danger)}
 
-        .btn-group { margin-top: 15px; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
-        button { padding: 12px 25px; cursor: pointer; border: none; border-radius: 5px; font-weight: bold; font-size: 16px; }
-        .clear { background: #e74c3c; color: white; }
-        .apply { background: #2ecc71; color: white; }
-        .download { background: #3498db; color: white; width: 100%; max-width: 300px; }
+.footer{margin:0 24px 18px;padding:16px 22px;text-align:center}
+.footer .links{display:flex;gap:18px;justify-content:center;margin-bottom:8px}
+.footer img{width:32px;height:32px}
+.footer p{margin:3px 0;font-size:13px;font-weight:600;color:var(--muted)}
+.footer .designer{color:var(--ink);font-weight:800}
 
-        .main-header {
-            background: #ffffff;
-            width: 100%;
-            padding: 15px 0;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            margin-bottom: 30px;
-            border-bottom: 3px solid #3498db;
-        }
-
-        .header-content {
-            max-width: 1000px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 20px;
-        }
-
-        .logo-area h1 { margin: 0; font-size: 24px; color: #2c3e50; letter-spacing: 1px; }
-        .logo-area h1 span { color: #3498db; font-weight: bold; }
-        .logo-area p { margin: 0; font-size: 12px; color: #7f8c8d; text-transform: uppercase; font-weight: bold; }
-        .header-right { text-align: right; }
-        #live-clock { font-family: 'Courier New', Courier, monospace; font-size: 18px; font-weight: bold; color: #2c3e50; }
-        .status-badge { font-size: 11px; background: #2ecc71; color: white; padding: 2px 8px; border-radius: 12px; display: inline-block; margin-top: 5px; text-transform: uppercase; }
-
-        .footer {
-            background: #1a1a1a;
-            color: #ffffff;
-            padding: 40px 10px;
-            width: 100%;
-            margin-top: auto;
-            text-align: center;
-            border-top: 3px solid #3498db;
-        }
-
-        .footer-content { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 25px; }
-        .contact-info p { font-size: 18px; margin-bottom: 10px; font-weight: bold; color: #bdc3c7; }
-        .social-links { display: flex; gap: 25px; }
-        .social-links a { transition: all 0.3s ease; }
-        .social-links a:hover { transform: scale(1.2) rotate(5deg); }
-        .social-links img { width: 40px; height: 40px; }
-        .credits { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; width: 80%; }
-        .credits p { font-size: 13px; color: #7f8c8d; margin: 5px 0; }
-        .designer { font-size: 16px !important; letter-spacing: 1.5px; color: #ffffff !important; }
-        .designer span { color: #3498db; font-weight: bold; text-transform: uppercase; }
-
-        @media (max-width: 600px) {
-            .header-content { flex-direction: column; text-align: center; gap: 10px; }
-            .header-right { text-align: center; }
-            .footer { padding: 30px 10px; }
-            .social-links { gap: 20px; }
-        }
-    </style>
+@media (max-width:1050px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  .topbar,.footer{margin-left:14px;margin-right:14px}
+}
+@media print{
+  @page{size:landscape;margin:0}
+  body *{visibility:hidden}
+  #capture-area,#capture-area *{visibility:visible}
+  #stage{position:fixed;left:0;top:0;width:100vw!important;height:auto!important;box-shadow:none;overflow:visible}
+  #capture-area{position:fixed;left:0;top:0;transform:none!important}
+  .sig-overlay{outline:none!important}
+}
+</style>
 </head>
 <body>
 
-<header class="main-header">
-    <div class="header-content">
-        <div class="logo-area">
-            <h1>NACH <span>PRO</span></h1>
-            <p>Auto Debit Form Generator</p>
-        </div>
-        <div class="header-right">
-            <div id="live-clock">00:00:00</div>
-            <div class="status-badge">System Active</div>
-        </div>
-    </div>
+<header class="topbar glass">
+  <div class="logo">
+    <h1>NACH <span>PRO</span></h1>
+    <p>Auto Debit Form Generator</p>
+  </div>
+  <div class="top-right">
+    <div id="live-clock">00:00:00</div>
+    <div class="badge">System Active</div>
+  </div>
 </header>
 
-<div class="form-wrapper">
-    <div id="capture-area">
-        <input type="text" class="withbank medium" id="amt-word-field" placeholder="AMOUNT IN WORDS" readonly>
-        <input type="checkbox" class="checkbox" style="top:125px; left:177px;">
-        <input type="text" class="ref1 medium">
-        <input type="text" class="ref2 medium">
-        <input type="text" class="name1 medium">
-        <input type="text" class="name2 medium">
-        <input type="text" class="name3 medium" id="amt-num-field" placeholder="₹ AMOUNT">
-        <input type="text" class="mobile-plain" maxlength="10" placeholder="MOBILE NO">
-
-        <img id="main-sig-img" class="sig-overlay" alt="Signature">
-    </div>
-</div>
-
-<div class="sig-container">
-    <h3>Signature & Actions</h3>
-    <canvas id="sig-canvas"></canvas>
-    <div class="btn-group">
-        <button class="clear" onclick="clearCanvas()">Clear Sign</button>
-        <button class="apply" onclick="saveSignature()">Apply Sign</button>
-        <button class="download" onclick="downloadJPG()">Download Form as JPG</button>
-    </div>
-</div>
-
-<footer class="footer">
-    <div class="footer-content">
-        <div class="contact-info">
-            <p>Connect with me:</p>
-            <div class="social-links">
-                <a href="https://wa.me/919507352847" target="_blank" title="WhatsApp">
-                    <img src="https://img.icons8.com/color/48/whatsapp--v1.png" alt="WhatsApp"/>
-                </a>
-                <a href="mailto:Mahfuzsiddique4way@gmail.com" title="Email">
-                    <img src="https://img.icons8.com/color/48/gmail-new.png" alt="Email"/>
-                </a>
-                <a href="https://instagram.com/mahfuzsidd" target="_blank" title="Instagram">
-                    <img src="https://img.icons8.com/color/48/instagram-new.png" alt="Instagram"/>
-                </a>
-            </div>
+<main class="layout">
+  <!-- LEFT: FORM -->
+  <section class="left">
+    <div class="card glass">
+      <div id="bg-warning" class="bg-warning" hidden>
+        The form background image failed to load (internet or link problem). Choose your own form image here:
+        <label for="bg-file">Choose image</label>
+        <input type="file" id="bg-file" accept="image/*" hidden>
+      </div>
+      <div id="stage-host">
+        <div id="stage">
+          <div id="capture-area">
+            <input type="text" class="withbank medium" id="amt-word-field" readonly>
+            <input type="checkbox" class="checkbox" id="chk-main" style="top:125px;left:177px;" checked>
+            <input type="text" class="ref1 medium" id="ref1-field" autocomplete="off">
+            <input type="text" class="ref2 medium" id="ref2-field" autocomplete="off">
+            <input type="text" class="name1 medium" id="name1-field" autocomplete="off">
+            <input type="text" class="name2 medium" id="primary-name-field" value="HDFC BANK" readonly tabindex="-1" autocomplete="off">
+            <input type="text" class="name3 medium" id="amt-num-field" inputmode="decimal" autocomplete="off">
+            <input type="text" class="mobile-plain" id="mobile-field" maxlength="10" inputmode="numeric" autocomplete="off">
+            <img id="main-sig-img" class="sig-overlay draggable" alt="Signature" draggable="false">
+          </div>
         </div>
-        <div class="credits">
-            <p>© 2026 Pura Cricket League & NACH Tool</p>
-            <p class="designer">Designed by <span>Mahfuz Siddiqui</span></p>
-        </div>
+      </div>
+      <p class="hint">Drag the signature on the form to position it.</p>
     </div>
+
+  </section>
+
+  <!-- RIGHT: CONTROLS -->
+  <aside class="right">
+
+    <div class="card glass" id="sig-card">
+      <button type="button" class="acc-head" id="sig-toggle" aria-expanded="false" aria-controls="sig-body"><span>Signature</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <div id="sig-body" hidden>
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-draw">Draw Sign</button>
+        <button class="tab-btn" id="tab-upload">Upload &amp; Crop</button>
+      </div>
+
+      <div id="draw-panel" class="panel active">
+        <canvas id="sig-canvas"></canvas>
+        <div class="btn-group">
+          <button class="b-warn" id="btn-undo">Undo</button>
+          <button class="b-danger" id="btn-clear">Clear</button>
+          <button class="b-ok" id="btn-apply-draw">Apply Sign</button>
+        </div>
+      </div>
+
+      <div id="upload-panel" class="panel">
+        <div id="file-input-wrapper">
+          <input type="file" id="sig-file-input" class="ctl" accept="image/*">
+        </div>
+        <div class="cropper-box" id="cropper-box" hidden><img id="image-to-crop" alt="Source"></div>
+        <div class="slider" id="bg-slider-row" hidden>
+          <label for="bg-thr">Background removal</label>
+          <input type="range" id="bg-thr" min="150" max="250" value="215">
+          <span class="v" id="bg-thr-v">215</span>
+        </div>
+        <div class="btn-group">
+          <button class="b-ok" id="crop-apply-btn" hidden>Apply Crop &amp; Signature</button>
+          <button class="b-danger" id="remove-img-btn" hidden>Remove / change image</button>
+        </div>
+      </div>
+
+      <div class="slider">
+        <label for="sig-size">Sign size</label>
+        <input type="range" id="sig-size" min="80" max="400" value="160">
+        <span class="v" id="sig-size-v">160</span>
+      </div>
+      <div class="btn-group">
+        <button class="b-ghost" id="btn-sig-reset">Reset position</button>
+        <button class="b-ghost" id="btn-sig-remove">Remove sign</button>
+      </div>
+      </div>
+    </div>
+
+    <div class="card glass filebar">
+      <span class="lbl">Download file name:</span>
+      <b id="fname-preview">NACH_Form.jpg</b>
+      <span class="chip off" id="la-chip">No LA found</span>
+    </div>
+
+    <div class="card glass">
+      <h3>Download</h3>
+      <div class="btn-group" style="margin-top:0">
+        <button class="b-primary" id="btn-jpg">Download JPG</button>
+        <button class="b-dark" id="btn-share">Share</button>
+        <button class="b-ghost" id="btn-review">Review</button>
+      </div>
+    </div>
+    <div class="card glass">
+      <h3>Customers</h3>
+      <div class="btn-group" style="margin-top:0">
+        <button class="b-primary" id="btn-save-cust">Save customer</button>
+        <button class="b-danger" id="btn-new">New form</button>
+      </div>
+      <div id="cust-list"></div>
+      <p class="hint" id="cust-empty">No saved customers yet. Fill the form and press "Save customer".</p>
+    </div>
+
+  </aside>
+</main>
+
+<footer class="footer glass">
+  <div class="links">
+    <a href="https://wa.me/919507352847" target="_blank" rel="noopener" title="WhatsApp"><img src="https://img.icons8.com/color/48/whatsapp--v1.png" alt="WhatsApp"></a>
+    <a href="mailto:Mahfuzsiddique4way@gmail.com" title="Email"><img src="https://img.icons8.com/color/48/gmail-new.png" alt="Email"></a>
+    <a href="https://instagram.com/mahfuzsidd" target="_blank" rel="noopener" title="Instagram"><img src="https://img.icons8.com/color/48/instagram-new.png" alt="Instagram"></a>
+  </div>
+  <p>© 2026 NACH Pro</p>
+  <p class="designer">Designed by Mahfuz Siddiqui</p>
 </footer>
 
+<dialog id="dlg">
+  <h3>Please check these items</h3>
+  <ul id="dlg-list"></ul>
+  <div class="btn-group">
+    <button class="b-ghost" id="dlg-back">Go back and fix</button>
+    <button class="b-warn" id="dlg-go">Download anyway</button>
+  </div>
+</dialog>
+<dialog id="review-dlg" class="wide">
+  <h3>Review: filled form</h3>
+  <img id="review-img" alt="Filled form preview">
+  <p class="hint">File name: <b id="review-name"></b></p>
+  <div class="btn-group">
+    <button class="b-ghost" id="rv-close">Close</button>
+    <button class="b-primary" id="rv-jpg">Download JPG</button>
+    <button class="b-dark" id="rv-share">Share</button>
+  </div>
+</dialog>
+<div id="toast"></div>
+
 <script>
-    function updateClock() {
-        const now = new Date();
-        document.getElementById('live-clock').innerText = now.toLocaleTimeString();
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
+const $ = id => document.getElementById(id);
+const area = $('capture-area');
+const stage = $('stage');
+const stageHost = $('stage-host');
+const sigImg = $('main-sig-img');
+const BG_URL = "https://i.postimg.cc/hjKmVm17/1000308827.jpg";
+const W = 1000, H = 460;
+let shareCache = null;
 
-    const captureArea = document.getElementById('capture-area');
-    const createGrid = (top, left, count, gap, groupClass) => {
-        for(let i=0; i<count; i++){
-            const input = document.createElement('input');
-            input.maxLength = 1;
-            input.className = `small auto ${groupClass}`;
-            input.style.top = `${top}px`;
-            input.style.left = `${left + (i * gap)}px`;
-            captureArea.appendChild(input);
-        }
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg, err){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>{ t.className = ''; }, 3200);
+}
+
+/* ---------- clock ---------- */
+function tick(){ $('live-clock').textContent = new Date().toLocaleTimeString(); }
+setInterval(tick, 1000); tick();
+
+/* ---------- fit form to screen ---------- */
+let scale = 1;
+function fit(){
+  const w = stageHost.clientWidth;
+  scale = Math.min(w / W, 1.7);
+  stage.style.width = (W * scale) + 'px';
+  stage.style.height = (H * scale) + 'px';
+  area.style.transform = 'scale(' + scale + ')';
+}
+new ResizeObserver(fit).observe(stageHost);
+fit();
+
+/* ---------- background image check ---------- */
+(function(){
+  const im = new Image();
+  im.onerror = () => { $('bg-warning').hidden = false; };
+  im.src = BG_URL;
+})();
+$('bg-file').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  area.style.backgroundImage = 'url("' + URL.createObjectURL(f) + '")';
+  $('bg-warning').hidden = true;
+});
+
+/* ---------- grids ---------- */
+function createGrid(top, left, count, gap, cls){
+  for(let i = 0; i < count; i++){
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.maxLength = 1;
+    inp.autocomplete = 'off';
+    inp.className = 'small auto ' + cls;
+    inp.inputMode = 'numeric';
+    inp.setAttribute('pattern', '[0-9]*');
+    inp.setAttribute('enterkeyhint', 'next');
+    inp.style.top = top + 'px';
+    inp.style.left = (left + i * gap) + 'px';
+    area.appendChild(inp);
+  }
+}
+createGrid(32, 768, 8, 23, 'g-date');
+createGrid(126, 544, 18, 22.5, 'g-acc');
+createGrid(159, 701, 11, 23, 'g-ifsc');
+createGrid(349, 105, 8, 17, 'g-fdate');
+createGrid(377, 105, 8, 17, 'g-tdate');
+
+const primaryField = $('primary-name-field');
+function enforceFixed(){
+  primaryField.value = 'HDFC BANK';
+  area.querySelectorAll('.g-ifsc').forEach((c, i) => {
+    if(i < 4){ c.value = 'HDFC'[i]; c.readOnly = true; c.tabIndex = -1; c.dataset.fixed = '1'; }
+  });
+}
+enforceFixed();
+const grid = cls => Array.from(area.querySelectorAll('.' + cls));
+const gridVal = cls => grid(cls).map(i => i.value).join('');
+
+function fillGrid(cls, iso){
+  const cells = grid(cls);
+  let s = '';
+  if(iso){ const [y,m,d] = iso.split('-'); s = d + m + y; }
+  cells.forEach((c,i) => c.value = s[i] || '');
+}
+function todayISO(){
+  const t = new Date();
+  return t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0');
+}
+function initDates(){
+  fillGrid('g-date', todayISO());
+  fillGrid('g-fdate', todayISO());
+  fillGrid('g-tdate', '');
+}
+
+/* ---------- amount + words ---------- */
+const ONES = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ', 'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
+const TENS = ['', '', 'Twenty ', 'Thirty ', 'Forty ', 'Fifty ', 'Sixty ', 'Seventy ', 'Eighty ', 'Ninety '];
+function below100(n){ return n < 20 ? ONES[n] : TENS[Math.floor(n/10)] + ONES[n % 10]; }
+function convert(n){
+  let s = '';
+  if(n >= 10000000){ s += convert(Math.floor(n/10000000)) + 'Crore '; n %= 10000000; }
+  if(n >= 100000){ s += convert(Math.floor(n/100000)) + 'Lakh '; n %= 100000; }
+  if(n >= 1000){ s += convert(Math.floor(n/1000)) + 'Thousand '; n %= 1000; }
+  if(n >= 100){ s += below100(Math.floor(n/100)) + 'Hundred '; n %= 100; }
+  if(n > 0) s += below100(n);
+  return s;
+}
+function amountWords(rupees, paise){
+  let out = '';
+  if(rupees > 0 || paise === 0) out += (rupees === 0 ? 'Zero ' : convert(rupees)) + 'Rupees ';
+  if(paise > 0) out += (rupees > 0 ? 'and ' : '') + convert(paise) + 'Paise ';
+  return (out + 'Only').toUpperCase().replace(/\s+/g,' ').trim();
+}
+function formatIndian(digits){
+  if(!digits) return '';
+  const last3 = digits.slice(-3);
+  const rest = digits.slice(0, -3);
+  return rest ? rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last3 : last3;
+}
+function updateAmount(){
+  const el = $('amt-num-field');
+  let v = el.value.replace(/[^0-9.]/g, '');
+  const dot = v.indexOf('.');
+  let ip = v, dp = null;
+  if(dot >= 0){ ip = v.slice(0, dot); dp = v.slice(dot+1).replace(/\./g,'').slice(0,2); }
+  ip = ip.replace(/^0+(?=\d)/, '');
+  const f = formatIndian(ip);
+  el.value = (f || (dp !== null ? '0' : '')) + (dp !== null ? '.' + dp : '');
+  const wf = $('amt-word-field');
+  if(!ip && dp === null){ wf.value = ''; wf.style.fontSize = '14px'; return; }
+  const rupees = parseInt(ip || '0', 10);
+  const paise = dp ? parseInt(dp.padEnd(2,'0'), 10) : 0;
+  const txt = amountWords(rupees, paise);
+  wf.value = txt;
+  wf.style.fontSize = txt.length > 72 ? '10.5px' : (txt.length > 62 ? '12px' : '14px');
+}
+
+/* ---------- input handling inside form ---------- */
+function groupOf(el){ return Array.from(el.classList).find(c => c.startsWith('g-')); }
+
+area.addEventListener('input', e => {
+  const t = e.target;
+  if(t.type === 'checkbox' || t.id === 'amt-word-field') return;
+  if(t.id === 'amt-num-field'){ updateAmount(); return; }
+  if(t.id === 'mobile-field'){ t.value = t.value.replace(/\D/g,'').slice(0,10); return; }
+
+  const g = groupOf(t);
+  if(g){
+    t.value = t.value.replace(/\D/g,'');
+    if(t.value.length === 1){
+      const list = grid(g), i = list.indexOf(t);
+      if(list[i+1]) list[i+1].focus();
+    }
+    return;
+  }
+  t.value = t.value.toUpperCase();
+});
+
+area.addEventListener('keydown', e => {
+  const t = e.target;
+  const g = groupOf(t);
+  if(!g) return;
+  const list = grid(g), i = list.indexOf(t);
+  if(t.readOnly) return;
+  const prev = list[i-1] && !list[i-1].readOnly ? list[i-1] : null;
+  const next = list[i+1] && !list[i+1].readOnly ? list[i+1] : null;
+  if(e.key === 'Backspace' && t.value === '' && prev){ prev.focus(); }
+  else if(e.key === 'ArrowLeft' && prev){ e.preventDefault(); prev.focus(); }
+  else if(e.key === 'ArrowRight' && next){ e.preventDefault(); next.focus(); }
+});
+
+area.addEventListener('paste', e => {
+  const t = e.target;
+  const g = groupOf(t);
+  if(!g) return;
+  e.preventDefault();
+  let data = (e.clipboardData || window.clipboardData).getData('text').toUpperCase().replace(/\s/g,'');
+  if(g === 'g-ifsc' && data.startsWith('HDFC')) data = data.slice(4);
+  data = data.replace(/\D/g,'');
+  const list = grid(g);
+  const firstFree = list.findIndex(c => !c.readOnly);
+  const start = Math.max(list.indexOf(t), firstFree);
+  for(let i = 0; i < data.length && list[start+i]; i++) list[start+i].value = data[i];
+  const last = Math.min(start + data.length, list.length - 1);
+  list[last].focus();
+  area.dispatchEvent(new Event('input', {bubbles:true}));
+});
+
+/* ---------- LA word + file name ---------- */
+function cleanTok(s){ return s.toUpperCase().replace(/[^A-Z0-9_-]/g,''); }
+function findLA(){
+  const fields = Array.from(area.querySelectorAll('input[type=text]:not(.small)'))
+    .filter(i => i.id !== 'amt-word-field' && i.id !== 'amt-num-field' && i.id !== 'mobile-field');
+  let fallback = '';
+  for(const f of fields){
+    const isRef = f.id === 'ref1-field' || f.id === 'ref2-field';
+    const toks = f.value.toUpperCase().split(/[\s,;:|]+/).filter(Boolean);
+    for(const tk of toks){
+      if(!tk.startsWith('LA') || tk.length < 3) continue;
+      const c = cleanTok(tk);
+      if(c.length < 3) continue;
+      if(/\d/.test(c)) return c;
+      if(isRef && !fallback) fallback = c;
+    }
+  }
+  return fallback;
+}
+function fileBase(){
+  const name = cleanTok($('name1-field').value.trim().replace(/\s+/g,'_'));
+  const la = findLA();
+  const parts = [];
+  if(name) parts.push(name);
+  if(la && !name.includes(la)) parts.push(la);
+  return parts.join('_') || 'NACH_Form';
+}
+function updateFileName(){
+  $('fname-preview').textContent = fileBase() + '.jpg';
+  const la = findLA();
+  const chip = $('la-chip');
+  chip.textContent = la ? 'LA: ' + la : 'No LA found';
+  chip.className = 'chip' + (la ? '' : ' off');
+}
+document.addEventListener('input', updateFileName);
+
+/* ---------- signature overlay (position / size) ---------- */
+const sig = { x: 335, y: 350, w: 160 };
+const sigH = () => sig.w * 55 / 160;
+function applySigStyle(){
+  sigImg.style.left = sig.x + 'px';
+  sigImg.style.top = sig.y + 'px';
+  sigImg.style.width = sig.w + 'px';
+  sigImg.style.height = sigH() + 'px';
+  $('sig-size').value = sig.w;
+  $('sig-size-v').textContent = Math.round(sig.w);
+}
+applySigStyle();
+let sigSource = null; // 'draw' | 'upload' | null
+
+function showSig(src, source){
+  sigImg.src = src;
+  sigImg.style.display = 'block';
+  sigSource = source;
+  scheduleSave();
+}
+function hideSig(){
+  sigImg.removeAttribute('src');
+  sigImg.style.display = 'none';
+  sigSource = null;
+  scheduleSave();
+}
+$('sig-size').addEventListener('input', e => { sig.w = +e.target.value; clampSig(); applySigStyle(); scheduleSave(); });
+function clampSig(){
+  sig.x = Math.max(0, Math.min(W - sig.w, sig.x));
+  sig.y = Math.max(0, Math.min(H - sigH(), sig.y));
+}
+$('btn-sig-reset').addEventListener('click', () => { sig.x = 335; sig.y = 350; sig.w = 160; applySigStyle(); scheduleSave(); });
+$('btn-sig-remove').addEventListener('click', hideSig);
+
+let drag = null;
+sigImg.addEventListener('pointerdown', e => {
+  if(!sigImg.getAttribute('src')) return;
+  drag = { sx: e.clientX, sy: e.clientY, x: sig.x, y: sig.y };
+  sigImg.setPointerCapture(e.pointerId);
+  sigImg.classList.add('dragging');
+  e.preventDefault();
+});
+sigImg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  sig.x = drag.x + (e.clientX - drag.sx) / scale;
+  sig.y = drag.y + (e.clientY - drag.sy) / scale;
+  clampSig(); applySigStyle();
+});
+const endDrag = () => { if(drag){ drag = null; sigImg.classList.remove('dragging'); scheduleSave(); } };
+sigImg.addEventListener('pointerup', endDrag);
+sigImg.addEventListener('pointercancel', endDrag);
+
+/* ---------- collapsible signature card ---------- */
+$('sig-toggle').addEventListener('click', () => {
+  const t = $('sig-toggle'), open = t.getAttribute('aria-expanded') !== 'true';
+  t.setAttribute('aria-expanded', open);
+  $('sig-body').hidden = !open;
+  if(open) sizeCanvas();
+});
+
+/* ---------- tabs ---------- */
+function switchTab(which){
+  $('tab-draw').classList.toggle('active', which === 'draw');
+  $('tab-upload').classList.toggle('active', which === 'upload');
+  $('draw-panel').classList.toggle('active', which === 'draw');
+  $('upload-panel').classList.toggle('active', which === 'upload');
+  if(which === 'draw') sizeCanvas();
+}
+$('tab-draw').addEventListener('click', () => switchTab('draw'));
+$('tab-upload').addEventListener('click', () => switchTab('upload'));
+
+/* ---------- draw signature (strokes stored normalised, so resize-safe) ---------- */
+const cv = $('sig-canvas');
+const cx = cv.getContext('2d');
+let strokes = [];
+let cur = null;
+
+function cssW(){ return cv.clientWidth; }
+function cssH(){ return cv.clientHeight; }
+
+function paintStrokes(c, list, w, h, lw, ox, oy){
+  c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#000'; c.lineWidth = lw;
+  for(const st of list){
+    c.beginPath();
+    st.forEach((p, i) => {
+      const x = p.x * w - ox, y = p.y * h - oy;
+      if(i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    });
+    if(st.length === 1){ const p = st[0]; c.lineTo(p.x * w - ox + 0.01, p.y * h - oy); }
+    c.stroke();
+  }
+}
+function sizeCanvas(){
+  const w = cssW(), h = cssH();
+  if(!w) return;
+  const d = window.devicePixelRatio || 1;
+  cv.width = Math.round(w * d);
+  cv.height = Math.round(h * d);
+  redraw();
+}
+function redraw(){
+  const d = cv.width / (cssW() || 1);
+  cx.setTransform(1,0,0,1,0,0);
+  cx.clearRect(0, 0, cv.width, cv.height);
+  cx.setTransform(d,0,0,d,0,0);
+  paintStrokes(cx, strokes, cssW(), cssH(), 3, 0, 0);
+}
+new ResizeObserver(sizeCanvas).observe(cv);
+
+function pt(e){
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+}
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  cur = [pt(e)];
+  strokes.push(cur);
+  paintStrokes(cx, [cur], cssW(), cssH(), 3, 0, 0);
+  e.preventDefault();
+});
+cv.addEventListener('pointermove', e => {
+  if(!cur) return;
+  const p = pt(e), last = cur[cur.length - 1];
+  cur.push(p);
+  cx.lineCap = 'round'; cx.strokeStyle = '#000'; cx.lineWidth = 3;
+  cx.beginPath();
+  cx.moveTo(last.x * cssW(), last.y * cssH());
+  cx.lineTo(p.x * cssW(), p.y * cssH());
+  cx.stroke();
+  e.preventDefault();
+});
+function endStroke(){
+  if(!cur) return;
+  cur = null;
+  syncDrawn();
+}
+cv.addEventListener('pointerup', endStroke);
+cv.addEventListener('pointercancel', endStroke);
+
+function exportStrokes(){
+  if(!strokes.length) return null;
+  const w = cssW(), h = cssH();
+  let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
+  strokes.forEach(s => s.forEach(p => {
+    minx = Math.min(minx, p.x * w); maxx = Math.max(maxx, p.x * w);
+    miny = Math.min(miny, p.y * h); maxy = Math.max(maxy, p.y * h);
+  }));
+  const pad = 6, k = 3;
+  const bw = Math.max(maxx - minx, 2) + pad * 2;
+  const bh = Math.max(maxy - miny, 2) + pad * 2;
+  const oc = document.createElement('canvas');
+  oc.width = Math.ceil(bw * k); oc.height = Math.ceil(bh * k);
+  const c = oc.getContext('2d');
+  c.scale(k, k);
+  paintStrokes(c, strokes, w, h, 3.2, minx - pad, miny - pad);
+  return oc.toDataURL('image/png');
+}
+// keep an already-applied drawn signature in sync after undo/clear/new stroke
+function syncDrawn(){
+  if(sigSource !== 'draw') return;
+  const url = exportStrokes();
+  if(url) showSig(url, 'draw'); else hideSig();
+}
+$('btn-undo').addEventListener('click', () => { strokes.pop(); redraw(); syncDrawn(); });
+$('btn-clear').addEventListener('click', () => { strokes = []; redraw(); syncDrawn(); });
+$('btn-apply-draw').addEventListener('click', () => {
+  const url = exportStrokes();
+  if(!url){ toast('Draw your signature first. The canvas is empty.', true); return; }
+  showSig(url, 'draw');
+  toast('Signature applied to the form.');
+});
+
+/* ---------- upload & crop ---------- */
+let cropper = null;
+$('sig-file-input').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const im = $('image-to-crop');
+    im.src = ev.target.result;
+    $('file-input-wrapper').hidden = true;
+    $('cropper-box').hidden = false;
+    $('bg-slider-row').hidden = false;
+    $('crop-apply-btn').hidden = false;
+    $('remove-img-btn').hidden = false;
+    if(cropper) cropper.destroy();
+    if(typeof Cropper === 'undefined'){ toast('Cropper failed to load (check your internet).', true); return; }
+    cropper = new Cropper(im, { aspectRatio: NaN, viewMode: 1, autoCropArea: .8 });
+  };
+  r.readAsDataURL(file);
+});
+$('bg-thr').addEventListener('input', e => { $('bg-thr-v').textContent = e.target.value; });
+$('remove-img-btn').addEventListener('click', () => {
+  if(cropper){ cropper.destroy(); cropper = null; }
+  $('sig-file-input').value = '';
+  $('image-to-crop').removeAttribute('src');
+  $('cropper-box').hidden = true;
+  $('bg-slider-row').hidden = true;
+  $('crop-apply-btn').hidden = true;
+  $('remove-img-btn').hidden = true;
+  $('file-input-wrapper').hidden = false;
+});
+$('crop-apply-btn').addEventListener('click', () => {
+  if(!cropper) return;
+  const c = cropper.getCroppedCanvas({ maxWidth: 900, maxHeight: 900 });
+  if(!c){ toast('Could not crop. Please try again.', true); return; }
+  const c2 = c.getContext('2d');
+  const img = c2.getImageData(0, 0, c.width, c.height);
+  const d = img.data;
+  const T = +$('bg-thr').value, soft = 60;
+  for(let i = 0; i < d.length; i += 4){
+    const lum = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+    if(lum >= T) d[i+3] = 0;
+    else if(lum > T - soft) d[i+3] = Math.round(d[i+3] * (T - lum) / soft);
+  }
+  c2.putImageData(img, 0, 0);
+  showSig(c.toDataURL('image/png'), 'upload');
+  toast('Signature applied to the form.');
+});
+
+/* ---------- validation ---------- */
+function validate(){
+  const e = [];
+  if(!$('name1-field').value.trim()) e.push('Name field (bottom of the form) is empty.');
+  const amt = $('amt-num-field').value.replace(/,/g,'');
+  if(!amt || parseFloat(amt) <= 0) e.push('Amount is not filled.');
+  const mob = $('mobile-field').value;
+  if(!mob) e.push('Mobile number is empty.');
+  else if(mob.length !== 10) e.push('Mobile number must be 10 digits.');
+  else if(!/^[6-9]/.test(mob)) e.push('Mobile number must start with 6, 7, 8 or 9.');
+  const acc = gridVal('g-acc');
+  if(!acc) e.push('Account number is empty.');
+  else if(!/^\d{9,18}$/.test(acc)) e.push('Account number must be 9 to 18 digits (numbers only).');
+  const ifsc = gridVal('g-ifsc');
+  if(!ifsc) e.push('IFSC code is empty.');
+  else if(!/^HDFC0\d{6}$/.test(ifsc)) e.push('IFSC looks invalid (HDFC, then 0, then 6 digits).');
+  if(!sigImg.getAttribute('src')) e.push('Signature has not been applied.');
+  const f = gridVal('g-fdate'), t = gridVal('g-tdate');
+  if(f.length === 8 && t.length === 8){
+    const iso = v => v.slice(4) + v.slice(2,4) + v.slice(0,2);
+    if(iso(t) < iso(f)) e.push('To date is earlier than From date.');
+  }
+  return e;
+}
+function askDialog(list){
+  return new Promise(res => {
+    const ul = $('dlg-list');
+    ul.innerHTML = '';
+    list.forEach(m => { const li = document.createElement('li'); li.textContent = m; ul.appendChild(li); });
+    const dlg = $('dlg');
+    const done = v => { dlg.close(); $('dlg-back').onclick = $('dlg-go').onclick = null; res(v); };
+    $('dlg-back').onclick = () => done(false);
+    $('dlg-go').onclick = () => done(true);
+    dlg.oncancel = () => res(false);
+    dlg.showModal();
+  });
+}
+
+/* ---------- export ---------- */
+async function renderForm(){
+  if(typeof html2canvas === 'undefined') throw new Error('html2canvas failed to load. Check your internet.');
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  return html2canvas(area, {
+    useCORS: true, scale: 2, backgroundColor: '#ffffff',
+    width: W, height: H, windowWidth: 1400,
+    onclone: doc => {
+      const a = doc.getElementById('capture-area');
+      a.style.transform = 'none';
+      const s = doc.getElementById('stage');
+      s.style.width = W + 'px'; s.style.height = H + 'px'; s.style.overflow = 'visible';
+      s.style.boxShadow = 'none';
+      const sg = doc.getElementById('main-sig-img');
+      if(sg) sg.classList.remove('draggable');
+    }
+  });
+}
+function saveBlob(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function setBusy(b){ ['btn-jpg','btn-share','btn-review'].forEach(id => $(id).disabled = b); }
+
+async function exportAs(kind){
+  const errs = validate();
+  if(errs.length){ const ok = await askDialog(errs); if(!ok) return; }
+  setBusy(true);
+  const jpgBtn = $('btn-jpg'), shareBtn = $('btn-share');
+  const old = [jpgBtn.textContent, shareBtn.textContent];
+  (kind === 'jpg' ? jpgBtn : shareBtn).textContent = 'Working...';
+  try{
+    const base = fileBase();
+    if(kind === 'jpg'){
+      const c = await renderForm();
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+      saveBlob(blob, base + '.jpg');
+      toast('Downloaded: ' + base + '.jpg');
+    } else {
+      if(!navigator.share){
+        throw new Error('Sharing is not supported in this browser. Use Download JPG instead.');
+      }
+      let file = shareCache && shareCache.name === base + '.jpg' ? shareCache : null;
+      if(!file){
+        const c = await renderForm();
+        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+        file = new File([blob], base + '.jpg', { type: 'image/jpeg' });
+        shareCache = file;
+      }
+      if(!navigator.canShare || !navigator.canShare({ files: [file] })){
+        throw new Error('This device cannot share image files from the browser. Use Download JPG instead.');
+      }
+      try{
+        await navigator.share({ files: [file], title: base });
+        toast('Shared: ' + base + '.jpg');
+      }catch(err){
+        if(err.name === 'AbortError') return;
+        if(err.name === 'NotAllowedError') toast('The form is ready. Tap Share again to choose an app.');
+        else throw err;
+      }
+    }
+  }catch(err){
+    console.error(err);
+    toast(err.message || 'Action failed.', true);
+  }finally{
+    jpgBtn.textContent = old[0]; shareBtn.textContent = old[1];
+    setBusy(false);
+  }
+}
+$('btn-jpg').addEventListener('click', () => exportAs('jpg'));
+$('btn-share').addEventListener('click', () => exportAs('share'));
+$('btn-review').addEventListener('click', async () => {
+  const btn = $('btn-review'), old = btn.textContent;
+  setBusy(true); btn.textContent = 'Working...';
+  try{
+    const c = await renderForm();
+    $('review-img').src = c.toDataURL('image/jpeg', 0.92);
+    $('review-name').textContent = fileBase() + '.jpg';
+    $('review-dlg').showModal();
+  }catch(err){
+    console.error(err);
+    toast(err.message || 'Review failed.', true);
+  }finally{
+    btn.textContent = old; setBusy(false);
+  }
+});
+$('rv-close').addEventListener('click', () => $('review-dlg').close());
+$('rv-jpg').addEventListener('click', () => { $('review-dlg').close(); exportAs('jpg'); });
+$('rv-share').addEventListener('click', () => { $('review-dlg').close(); exportAs('share'); });
+
+/* ---------- draft + saved customers (localStorage) ---------- */
+const DRAFT_KEY = 'nach_pro_draft_v2', CUST_KEY = 'nach_pro_customers_v2';
+function lsGet(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+
+function getState(){
+  return {
+    fields: Array.from(area.querySelectorAll('input')).map(i => i.type === 'checkbox' ? i.checked : i.value),
+    sig: { src: sigImg.getAttribute('src') || '', source: sigSource, x: sig.x, y: sig.y, w: sig.w },
+    strokes: strokes
+  };
+}
+function setState(s){
+  const inputs = Array.from(area.querySelectorAll('input'));
+  inputs.forEach((i, idx) => {
+    if(!s.fields || s.fields[idx] === undefined) return;
+    if(i.type === 'checkbox') i.checked = !!s.fields[idx]; else i.value = s.fields[idx];
+  });
+  strokes = Array.isArray(s.strokes) ? s.strokes : [];
+  redraw();
+  if(s.sig && s.sig.src){
+    sig.x = s.sig.x; sig.y = s.sig.y; sig.w = s.sig.w;
+    sigImg.src = s.sig.src; sigImg.style.display = 'block'; sigSource = s.sig.source;
+  } else { sigImg.removeAttribute('src'); sigImg.style.display = 'none'; sigSource = null; }
+  applySigStyle();
+  enforceFixed();
+  updateAmount();
+  updateFileName();
+}
+let saveT;
+function scheduleSave(){ shareCache = null; clearTimeout(saveT); saveT = setTimeout(() => lsSet(DRAFT_KEY, getState()), 400); }
+document.addEventListener('input', scheduleSave);
+document.addEventListener('change', scheduleSave);
+
+function renderCustomers(){
+  const list = lsGet(CUST_KEY, []);
+  const box = $('cust-list');
+  box.innerHTML = '';
+  $('cust-empty').hidden = list.length > 0;
+  list.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'cust';
+    const nm = document.createElement('div');
+    nm.className = 'nm';
+    const b = document.createElement('b');
+    b.textContent = c.name;
+    nm.appendChild(b);
+    if(c.la){ const s = document.createElement('div'); s.className = 'la'; s.textContent = c.la; nm.appendChild(s); }
+    const load = document.createElement('button'); load.className = 'b-primary'; load.textContent = 'Open';
+    load.onclick = () => { setState(c.state); scheduleSave(); toast('Customer loaded.'); };
+    const del = document.createElement('button'); del.className = 'b-danger'; del.textContent = 'Delete';
+    del.onclick = () => {
+      if(!confirm('Delete ' + c.name + ' from the saved list?')) return;
+      lsSet(CUST_KEY, lsGet(CUST_KEY, []).filter(x => x.id !== c.id));
+      renderCustomers();
     };
-    
-    createGrid(32, 768, 8, 23, 'g-date');   
-    createGrid(126, 544, 18, 22.5, 'g-acc'); 
-    createGrid(159, 701, 11, 23, 'g-ifsc'); 
-    createGrid(349, 105, 8, 17, 'g-fdate'); 
-    createGrid(377, 105, 8, 17, 'g-tdate'); 
+    row.append(nm, load, del);
+    box.appendChild(row);
+  });
+}
+$('btn-save-cust').addEventListener('click', () => {
+  const name = $('name1-field').value.trim();
+  if(!name){ toast('Enter the name to save the customer.', true); return; }
+  const la = findLA();
+  let list = lsGet(CUST_KEY, []);
+  list = list.filter(x => !(x.name === name && x.la === la));
+  list.unshift({ id: Date.now(), name, la, state: getState() });
+  if(!lsSet(CUST_KEY, list)){ toast('Could not save (browser storage is full).', true); return; }
+  renderCustomers();
+  toast('Customer saved.');
+});
+$('btn-new').addEventListener('click', () => {
+  if(!confirm('Clear the whole form and start a new one?')) return;
+  area.querySelectorAll('input').forEach(i => { if(i.id === 'primary-name-field' || i.dataset.fixed) return; if(i.type === 'checkbox') i.checked = (i.id === 'chk-main'); else i.value = ''; });
+  strokes = []; redraw();
+  hideSig();
+  sig.x = 335; sig.y = 350; sig.w = 160; applySigStyle();
+  initDates();
+  updateAmount(); updateFileName();
+  try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+  toast('New form is ready.');
+});
 
-    function autoFillDates() {
-        const today = new Date();
-        const dd = String(today.getDate()).padStart(2, '0');
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const yyyy = String(today.getFullYear());
-        const dateStr = dd + mm + yyyy;
-
-        const dateInputs = document.querySelectorAll('.g-date');
-        dateInputs.forEach((input, index) => {
-            if(dateStr[index]) input.value = dateStr[index];
-        });
-
-        const fdateInputs = document.querySelectorAll('.g-fdate');
-        fdateInputs.forEach((input, index) => {
-            if(dateStr[index]) input.value = dateStr[index];
-        });
-    }
-    autoFillDates();
-
-    // --- NUMBER TO WORDS WITH PERFECT SPACING & RUPEES ONLY ---
-    const numToWords = (num) => {
-        const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ', 'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
-        const b = ['', '', 'Twenty ', 'Thirty ', 'Forty ', 'Fifty ', 'Sixty ', 'Seventy ', 'Eighty ', 'Ninety '];
-        
-        num = Math.floor(num);
-        if (num === 0) return 'Zero Rupees Only';
-        
-        const splitNum = (n) => {
-            if (n < 20) return a[n];
-            return b[Math.floor(n / 10)] + a[n % 10];
-        };
-
-        const convert = (n) => {
-            let str = '';
-            if (n >= 10000000) { str += convert(Math.floor(n / 10000000)) + 'Crore '; n %= 10000000; }
-            if (n >= 100000) { str += convert(Math.floor(n / 100000)) + 'Lakh '; n %= 100000; }
-            if (n >= 1000) { str += convert(Math.floor(n / 1000)) + 'Thousand '; n %= 1000; }
-            if (n >= 100) { str += splitNum(Math.floor(n / 100)) + 'Hundred '; n %= 100; }
-            if (n > 0) str += splitNum(n);
-            return str;
-        };
-        
-        return (convert(num) + 'Rupees Only').toUpperCase().replace(/\s+/g, ' ').trim();
-    };
-
-    // Indian Currency Formatter (e.g., 50,000)
-    function formatIndianCurrency(numStr) {
-        let cleanNum = numStr.replace(/[^0-9]/g, '');
-        if (!cleanNum) return '';
-        
-        let lastThree = cleanNum.substring(cleanNum.length - 3);
-        let otherBits = cleanNum.substring(0, cleanNum.length - 3);
-        if (otherBits !== '') {
-            lastThree = ',' + lastThree;
-        }
-        return otherBits.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + lastThree;
-    }
-
-    document.getElementById('amt-num-field').addEventListener('input', function(e) {
-        let rawValue = this.value.replace(/[^0-9]/g, ''); 
-        
-        if (rawValue) {
-            this.value = formatIndianCurrency(rawValue);
-            const val = parseInt(rawValue);
-            document.getElementById('amt-word-field').value = numToWords(val);
-        } else {
-            this.value = '';
-            document.getElementById('amt-word-field').value = '';
-        }
-    });
-
-    const canvas = document.getElementById('sig-canvas');
-    const ctx = canvas.getContext('2d');
-    let drawing = false;
-
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-
-    function getPos(e) {
-        const rect = canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: clientX - rect.left, y: clientY - rect.top };
-    }
-
-    function start(e) { drawing = true; ctx.beginPath(); draw(e); }
-    function stop() { drawing = false; }
-    function draw(e) {
-        if (!drawing) return;
-        const pos = getPos(e);
-        ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#000';
-        ctx.lineTo(pos.x, pos.y); ctx.stroke(); ctx.moveTo(pos.x, pos.y);
-        if (e.cancelable) e.preventDefault();
-    }
-
-    canvas.addEventListener('mousedown', start);
-    canvas.addEventListener('mousemove', draw);
-    window.addEventListener('mouseup', stop);
-    canvas.addEventListener('touchstart', start);
-    canvas.addEventListener('touchmove', draw);
-    canvas.addEventListener('touchend', stop);
-
-    function clearCanvas() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        document.getElementById('main-sig-img').style.display = 'none';
-    }
-
-    function saveSignature() {
-        const dataURL = canvas.toDataURL();
-        const img = document.getElementById('main-sig-img');
-        img.src = dataURL; 
-        img.style.display = 'block';
-    }
-
-    function downloadJPG() {
-        const area = document.getElementById('capture-area');
-        let fileName = 'NACH_Form_Filled.jpg';
-        const allInputs = document.querySelectorAll('input[type="text"]');
-        const regex = /^LA54\d{4}$/; 
-
-        for (let input of allInputs) {
-            let val = input.value.trim().toUpperCase();
-            if (regex.test(val)) {
-                fileName = val + '.jpg';
-                break;
-            }
-        }
-
-        html2canvas(area, { useCORS: true, scale: 2 }).then(canvas => {
-            const link = document.createElement('a');
-            link.download = fileName;
-            link.href = canvas.toDataURL("image/jpeg", 0.9);
-            link.click();
-        });
-    }
-
-    document.addEventListener("input", function(e){
-        if (!e.target.matches('input')) return;
-        if (e.target.id === 'amt-num-field') return; 
-        e.target.value = e.target.value.toUpperCase();
-
-        if(e.target.classList.contains("auto") && e.target.value.length === 1){
-            let currentClasses = Array.from(e.target.classList);
-            let groupClass = currentClasses.find(c => c.startsWith('g-'));
-            let groupInputs = Array.from(document.querySelectorAll(`.${groupClass}`));
-            let currentIndex = groupInputs.indexOf(e.target);
-            
-            if(currentIndex !== -1 && groupInputs[currentIndex + 1]) {
-                groupInputs[currentIndex + 1].focus();
-            }
-        }
-    });
-
-    document.addEventListener("keydown", function(e){
-        if(e.target.classList.contains("auto")){
-            if(e.key === "Backspace" && e.target.value === ""){
-                let currentClasses = Array.from(e.target.classList);
-                let groupClass = currentClasses.find(c => c.startsWith('g-'));
-                let groupInputs = Array.from(document.querySelectorAll(`.${groupClass}`));
-                let currentIndex = groupInputs.indexOf(e.target);
-                
-                if(currentIndex > 0) {
-                    groupInputs[currentIndex - 1].focus();
-                }
-            }
-        }
-    });
-
-    document.addEventListener("paste", function(e) {
-        if (e.target.classList.contains("auto")) {
-            let currentClasses = Array.from(e.target.classList);
-            let groupClass = currentClasses.find(c => c.startsWith('g-'));
-
-            if (groupClass === 'g-acc' || groupClass === 'g-ifsc') {
-                e.preventDefault();
-                
-                let clipboardData = (e.clipboardData || window.clipboardData);
-                let pasteData = clipboardData.getData('text').toUpperCase().replace(/\s/g, '');
-                
-                let groupInputs = Array.from(document.querySelectorAll(`.${groupClass}`));
-                let currentIndex = groupInputs.indexOf(e.target);
-                
-                if (currentIndex !== -1) {
-                    for (let i = 0; i < pasteData.length; i++) {
-                        let targetInput = groupInputs[currentIndex + i];
-                        if (targetInput) {
-                            targetInput.value = pasteData[i];
-                        } else {
-                            break;
-                        }
-                    }
-                    let finalIdx = Math.min(currentIndex + pasteData.length, groupInputs.length - 1);
-                    if (groupInputs[finalIdx]) groupInputs[finalIdx].focus();
-                }
-            }
-        }
-    });
+/* ---------- init ---------- */
+initDates();
+const draft = lsGet(DRAFT_KEY, null);
+if(draft && draft.fields){
+  setState(draft);
+  const hasData = $('name1-field').value || $('amt-num-field').value || $('ref1-field').value || gridVal('g-acc');
+  if(hasData){
+    fillGrid('g-date', todayISO());
+    toast('Previous draft restored. Press "New form" for a new customer.');
+  } else {
+    initDates();
+  }
+}
+renderCustomers();
+updateFileName();
+sizeCanvas();
+window.addEventListener('resize', () => { fit(); sizeCanvas(); });
 </script>
 </body>
 </html>
-
