@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compound Interest Calculator — FormFill Suite</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+:root{
+  --ink:#0f172a;
+  --mut:#64748b;
+  --line:#e2e8f0;
+  --bg:#f1f5f9;
+  --acc:#2563eb;
+  --acc-h:#1d4ed8;
+  --card-blue:#006bb6;
+  --title-blue:#0b66b2;
+  --title-plum:#8e2462;
+  --green:#16a34a;
+  --pink:#f9aeb8;
+  --cta-red:#d81b48;
+}
+body{
+  font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow-x:hidden;
+}
+
+/* Light Premium Scrollable Header */
+#top{
+  position:relative;
+  background:#ffffff;
+  border-bottom:1px solid var(--line);
+  box-shadow:0 4px 18px rgba(37,99,235,.06);
+  z-index:30;
+}
+.prem-nav{
+  background:linear-gradient(135deg,#ffffff 0%,#eff6ff 55%,#e0e7ff 100%);
+  border-bottom:1px solid #dbeafe;
+  padding:0 24px;
+}
+.prem-nav-inner{
+  width:100%;
+  min-height:60px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.brand-wrap{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  text-decoration:none;
+  color:var(--ink);
+}
+.pdf-emblem{
+  width:40px;
+  height:40px;
+  border-radius:11px;
+  background:#fff1f2;
+  border:1.5px solid #fecdd3;
+  display:grid;
+  place-items:center;
+  box-shadow:0 4px 12px rgba(225,29,72,.12);
+  flex:none;
+}
+.brand-text{display:flex;flex-direction:column}
+.brand-row{display:flex;align-items:center;gap:8px}
+.brand-name{font-size:16px;font-weight:800;letter-spacing:-.2px;color:#0f172a}
+.pro-tag{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+  color:#e11d48;
+  background:#ffe4e6;
+  border:1px solid #fecdd3;
+  padding:1.5px 8px;
+  border-radius:999px;
+}
+.brand-sub{font-size:11.5px;color:#475569;font-weight:500;margin-top:1px}
+
+.nav-pills{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(255,255,255,.85);
+  border:1px solid #cbd5e1;
+  padding:4px;
+  border-radius:12px;
+  box-shadow:0 2px 8px rgba(15,23,42,.04);
+  flex-wrap:wrap;
+}
+.nav-link{
+  text-decoration:none;
+  color:#334155;
+  font-size:12.5px;
+  font-weight:700;
+  padding:7px 14px;
+  border-radius:8.5px;
+  transition:all .16s ease;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+}
+.nav-link:hover{color:var(--acc);background:#eff6ff}
+.nav-link.active{
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(37,99,235,.28);
+}
+
+/* Full-Width Main Container */
+.main-wrap{
+  flex:1;
+  width:100%;
+  padding:22px 24px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+
+.calc-shell{
+  width:100%;
+  background:#f1f6fb;
+  border:1.5px solid #bfdbfe;
+  border-radius:20px;
+  padding:28px 30px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);
+  gap:26px;
+  align-items:center;
+  box-shadow:0 8px 28px rgba(15,23,42,.06);
+}
+
+/* Left Form Inputs */
+.calc-left{display:flex;flex-direction:column;gap:14px}
+.hero-title{
+  font-size:clamp(22px,2.5vw,30px);
+  line-height:1.2;
+  font-weight:800;
+  letter-spacing:-.4px;
+}
+.hero-title .t-blue{color:var(--title-blue);display:block}
+.hero-title .t-plum{color:var(--title-plum);display:block}
+
+.top-meta-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.inp-group{display:flex;flex-direction:column;gap:6px;min-width:0}
+.inp-group label{
+  font-size:13px;
+  font-weight:700;
+  color:#334155;
+}
+.inp-box{
+  width:100%;
+  height:46px;
+  background:#ffffff;
+  border:1.5px solid #e2e8f0;
+  border-radius:11px;
+  padding:0 13px;
+  font:700 14.5px/1 inherit;
+  color:#0f172a;
+  outline:none;
+  box-shadow:0 2px 6px rgba(15,23,42,.03);
+  transition:border-color .15s,box-shadow .15s;
+}
+.inp-box:focus{
+  border-color:var(--title-blue);
+  box-shadow:0 0 0 3px rgba(11,102,178,.14);
+}
+select.inp-box{
+  appearance:none;
+  -webkit-appearance:none;
+  padding-right:34px;
+  cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+}
+
+.chips-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.chip-btn{
+  border:1px solid #cbd5e1;
+  background:#ffffff;
+  color:#1e293b;
+  border-radius:999px;
+  padding:4px 10px;
+  font:700 11.5px/1.2 inherit;
+  cursor:pointer;
+  transition:.12s;
+}
+.chip-btn:hover,.chip-btn.active{
+  background:var(--title-blue);
+  color:#ffffff;
+  border-color:var(--title-blue);
+}
+
+.inp-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.extras-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  padding-top:4px;
+}
+.toggle-lbl{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:12.5px;
+  font-weight:700;
+  color:#334155;
+  cursor:pointer;
+  user-select:none;
+}
+.toggle-lbl input{width:16px;height:16px;accent-color:var(--title-blue);cursor:pointer}
+.hint-note{
+  font-size:12px;
+  color:#64748b;
+  font-weight:500;
+}
+
+/* Compact LTCG Tax Container */
+.ltcg-box{
+  background:#ffffff;
+  border:1.5px solid #93c5fd;
+  border-radius:12px;
+  padding:11px 13px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  box-shadow:0 2px 8px rgba(37,99,235,.06);
+}
+.ltcg-hd{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:12px;
+  font-weight:800;
+  color:var(--title-blue);
+}
+.ltcg-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.ltcg-mini{display:flex;flex-direction:column;gap:4px}
+.ltcg-mini label{font-size:11px;font-weight:700;color:#475569}
+.ltcg-mini input{
+  height:34px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  padding:0 9px;
+  font:700 13px/1 inherit;
+  color:#0f172a;
+  background:#f8fafc;
+  outline:none;
+}
+.ltcg-mini input:focus{border-color:var(--title-blue);background:#fff}
+
+/* Right Blue Result & Chart Panel */
+.calc-right{
+  background:var(--card-blue);
+  border-radius:18px;
+  padding:20px;
+  color:#ffffff;
+  display:grid;
+  grid-template-columns:214px minmax(0,1fr);
+  gap:18px;
+  align-items:stretch;
+  box-shadow:0 12px 28px rgba(0,107,182,.24);
+  min-width:0;
+}
+.summary-col{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:0;
+}
+.stat-card{
+  background:#ffffff;
+  border-radius:12px;
+  padding:11px 13px;
+  box-shadow:0 4px 12px rgba(0,0,0,.12);
+  overflow:hidden;
+  min-width:0;
+}
+.stat-card .s-lbl{
+  font-size:12px;
+  font-weight:700;
+  color:#334155;
+  margin-bottom:2px;
+}
+.stat-card .s-val{
+  font-size:clamp(20px,2vw,26px);
+  font-weight:800;
+  letter-spacing:-.4px;
+  line-height:1.15;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.stat-card .s-val.get{color:var(--green)}
+.stat-card .s-val.pay{color:var(--title-blue)}
+.stat-card .s-sub{
+  font-size:10.5px;
+  font-weight:600;
+  color:#64748b;
+  margin-top:2px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.ltcg-result-card{
+  background:#eff6ff;
+  border:1.5px solid #bfdbfe;
+  border-radius:11px;
+  padding:9px 11px;
+  color:#0f172a;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  font-size:11px;
+}
+.ltcg-r-title{
+  font-weight:800;
+  color:var(--title-blue);
+  font-size:11.5px;
+  display:flex;
+  justify-content:space-between;
+}
+.ltcg-r-row{
+  display:flex;
+  justify-content:space-between;
+  gap:6px;
+  font-weight:600;
+  color:#334155;
+}
+.ltcg-r-row strong{color:#0f172a;font-weight:800}
+.ltcg-r-row .tax-txt{color:#dc2626;font-weight:800}
+.ltcg-r-row .net-txt{color:var(--green);font-weight:800}
+
+.buy-btn{
+  margin-top:auto;
+  height:42px;
+  border:0;
+  border-radius:11px;
+  background:var(--cta-red);
+  color:#ffffff;
+  font:700 14px/1 inherit;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(216,27,72,.35);
+  transition:transform .12s,background .15s;
+}
+.buy-btn:hover{background:#be123c;transform:translateY(-1px)}
+
+/* Chart Area */
+.chart-col{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  min-width:0;
+}
+.chart-plot{
+  position:relative;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-around;
+  padding:8px 0 8px 34px;
+  min-height:175px;
+}
+.y-axis-line{
+  position:absolute;
+  left:34px;
+  top:4px;
+  bottom:4px;
+  width:1.5px;
+  background:rgba(255,255,255,.45);
+}
+.grid-lines{
+  position:absolute;
+  left:34px;
+  right:14px;
+  top:4px;
+  bottom:4px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  pointer-events:none;
+}
+.grid-lines span{
+  border-right:1px dashed rgba(255,255,255,.22);
+  height:100%;
+}
+.bar-row{
+  position:relative;
+  display:flex;
+  align-items:center;
+  height:24px;
+  z-index:2;
+}
+.bar-yr{
+  position:absolute;
+  left:-34px;
+  width:28px;
+  text-align:right;
+  font-size:11.5px;
+  font-weight:700;
+  color:rgba(255,255,255,.92);
+}
+.bar-track{
+  flex:1;
+  display:flex;
+  align-items:center;
+  padding-right:52px;
+  min-width:0;
+}
+.bar-stack{
+  height:20px;
+  display:flex;
+  border-radius:0 4px 4px 0;
+  overflow:hidden;
+  transition:width .3s ease;
+  min-width:6px;
+}
+.seg-pay{
+  background:var(--pink);
+  height:100%;
+  transition:width .3s ease;
+}
+.seg-gain{
+  background:#ffffff;
+  height:100%;
+  transition:width .3s ease;
+}
+.bar-val{
+  margin-left:7px;
+  font-size:11.5px;
+  font-weight:700;
+  color:#ffffff;
+  white-space:nowrap;
+}
+.x-ticks{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  padding-left:34px;
+  padding-right:14px;
+  margin-top:4px;
+  font-size:11px;
+  font-weight:600;
+  color:rgba(255,255,255,.88);
+  text-align:right;
+}
+.chart-legend{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  margin-top:10px;
+  font-size:12px;
+  font-weight:700;
+  color:#ffffff;
+}
+.leg-item{display:inline-flex;align-items:center;gap:6px}
+.leg-sq{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+/* Split Lower Section */
+.split-grid{
+  width:100%;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:20px;
+  align-items:start;
+}
+
+.panel-card{
+  background:#ffffff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:18px 20px;
+  box-shadow:0 4px 16px rgba(15,23,42,.05);
+  min-width:0;
+}
+.sch-hd{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.sch-hd h2{font-size:15.5px;font-weight:800;color:var(--ink)}
+.hd-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gain-pill{
+  font-size:12px;
+  font-weight:700;
+  color:#166534;
+  background:#dcfce7;
+  border:1px solid #bbf7d0;
+  padding:4px 11px;
+  border-radius:999px;
+}
+.act-btn{
+  border:1px solid #cbd5e1;
+  background:#ffffff;
+  color:var(--ink);
+  border-radius:8px;
+  padding:6px 12px;
+  font:700 12px/1.2 inherit;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  transition:.12s;
+}
+.act-btn:hover{background:#f8fafc;border-color:#94a3b8}
+.act-btn.pri{
+  background:var(--acc);
+  border-color:var(--acc);
+  color:#ffffff;
+}
+.act-btn.pri:hover{background:var(--acc-h)}
+.act-btn:disabled{opacity:.6;cursor:wait}
+
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{background:#f8fafc;color:#475569;font-weight:700;font-size:11.5px}
+
+.table-footer-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid var(--line);
+}
+.row-info{font-size:12px;font-weight:600;color:var(--mut)}
+.see-more-btn{
+  border:1.5px solid var(--title-blue);
+  background:#eff6ff;
+  color:var(--title-blue);
+  border-radius:8px;
+  padding:7px 14px;
+  font:700 12px/1 inherit;
+  cursor:pointer;
+  transition:.12s;
+}
+.see-more-btn:hover{background:var(--title-blue);color:#ffffff}
+
+/* Right Half Companion: Donut Chart + Milestones */
+.donut-wrap{
+  display:flex;
+  align-items:center;
+  gap:22px;
+  flex-wrap:wrap;
+  padding:8px 0 14px;
+  border-bottom:1px solid var(--line);
+}
+.donut-ring{
+  width:142px;
+  height:142px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  position:relative;
+  flex:none;
+  box-shadow:0 6px 18px rgba(15,23,42,.08);
+}
+.donut-hole{
+  width:92px;
+  height:92px;
+  border-radius:50%;
+  background:#ffffff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:6px;
+}
+.donut-hole strong{font-size:16px;font-weight:800;color:var(--green);line-height:1.1}
+.donut-hole span{font-size:10.5px;font-weight:700;color:var(--mut);margin-top:2px}
+.donut-stats{flex:1;min-width:180px;display:flex;flex-direction:column;gap:10px}
+.d-stat{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.d-stat .left-d{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#334155}
+.d-stat .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.d-stat .num-d{font-weight:800;color:var(--ink)}
+
+.milestones-box{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.milestones-box h3{font-size:13.5px;font-weight:800;color:var(--ink)}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-tile{
+  background:#f8fafc;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:11px 13px;
+}
+.m-tile .m-k{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+.m-tile .m-v{font-size:14.5px;font-weight:800;color:var(--title-blue);margin-top:3px}
+
+/* Tax Benefits & Disclaimer Boxes */
+.info-doc-box{
+  width:100%;
+  background:#ffffff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:15px 18px;
+  font-size:12px;
+  line-height:1.55;
+  color:#334155;
+  box-shadow:0 2px 10px rgba(15,23,42,.03);
+}
+.info-doc-box.tax-box{border-left:4px solid var(--title-blue)}
+.info-doc-box.disc-box{border-left:4px solid #64748b;color:#475569}
+.info-doc-box h3{font-size:13.5px;font-weight:800;color:#0f172a;margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px}
+.info-doc-box h4{font-size:12.5px;font-weight:800;color:var(--title-blue);margin-top:8px}
+.info-doc-box ul{margin:4px 0 0 18px}
+.info-doc-box li{margin-bottom:3px}
+.info-doc-box p{margin-top:6px}
+.info-doc-box p:first-child{margin-top:0}
+
+/* Original Responsive Footer */
+.footer{
+  margin:14px 24px 18px;
+  padding:16px 22px;
+  text-align:center;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:0 4px 16px rgba(15,23,42,.06);
+}
+.footer .links{display:flex;gap:18px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+.footer img{width:32px;height:32px}
+.footer p{margin:3px 0;font-size:13px;font-weight:600;color:var(--mut)}
+.footer .designer{color:var(--ink);font-weight:800}
+
+#toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:#0f172a;color:#fff;font-weight:600;font-size:12.5px;
+  padding:9px 16px;border-radius:10px;z-index:99;
+  box-shadow:0 8px 20px rgba(15,23,42,.25);
+}
+
+/* Mobile & Tablet Responsive */
+@media(max-width:980px){
+  .calc-shell{grid-template-columns:1fr;padding:22px 18px}
+  .split-grid{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .prem-nav{padding:10px 12px}
+  .prem-nav-inner{flex-direction:column;align-items:stretch;gap:8px}
+  .nav-pills{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+  .nav-link{padding:7px 8px;font-size:12px;justify-content:center}
+  .main-wrap{padding:14px 12px 8px}
+  .calc-shell{padding:18px 14px;gap:18px}
+  .top-meta-row,.inp-row,.ltcg-grid{grid-template-columns:1fr;gap:12px}
+  .calc-right{grid-template-columns:1fr;padding:16px}
+  .summary-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ltcg-result-card,.buy-btn{grid-column:1 / -1}
+  .m-grid{grid-template-columns:1fr}
+  .footer{margin:12px 12px 14px;padding:14px 12px}
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header id="top">
+  <div class="prem-nav">
+    <div class="prem-nav-inner">
+      <a class="brand-wrap" href="index.html">
+        <span class="pdf-emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M6 2.75h8.2L19.25 7.8V21.25H6A1.25 1.25 0 0 1 4.75 20V4A1.25 1.25 0 0 1 6 2.75Z" fill="#ef4444" fill-opacity=".12" stroke="#e11d48" stroke-width="1.65" stroke-linejoin="round"/>
+            <path d="M14 2.8V8h5.2" stroke="#e11d48" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12.2 9.2c-.8 2.4-2.4 5.6-4.2 7.5-.7.7-1.6.3-1.3-.6.5-1.5 3.4-2.5 6.4-2.3 2.5.2 4.3 1.4 3.9 2.3-.4.8-2.4.1-3.6-2.5-1-2.2-.8-4.7.2-5.3.7-.4 1.4.4 1.2 1.1z" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <div class="brand-row">
+            <span class="brand-name">FormFill Suite</span>
+            <span class="pro-tag">PDF Studio</span>
+          </div>
+          <span class="brand-sub">Mandate &amp; Document Toolkit</span>
+        </div>
+      </a>
+
+      <nav class="nav-pills" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Home / Nach</a>
+        <a class="nav-link" href="pdf.html">Scanner &amp; Filler</a>
+        <a class="nav-link active" href="calculator.html">Calculator</a>
+        <a class="nav-link" href="compress.html">Compress PDF</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <!-- Top Compounding Calculator Section -->
+  <section class="calc-shell" aria-label="Compound Interest Calculator">
+    <!-- Left Input Controls -->
+    <div class="calc-left">
+      <h1 class="hero-title">
+        <span class="t-blue">Unlock the power of compounding!</span>
+        <span class="t-plum">Watch your investment grow</span>
+      </h1>
+
+      <div class="top-meta-row">
+        <div class="inp-group">
+          <label for="invAmt">Investment amount (₹)</label>
+          <input type="number" id="invAmt" class="inp-box" value="5000" min="0" step="any">
+        </div>
+
+        <div class="inp-group">
+          <label for="clientName">Client Name (For PDF Summary)</label>
+          <input type="text" id="clientName" class="inp-box" placeholder="Enter client name...">
+        </div>
+      </div>
+
+      <div class="chips-row" aria-label="Quick Amount Presets">
+        <button type="button" class="chip-btn active" data-amt="5000">₹5,000</button>
+        <button type="button" class="chip-btn" data-amt="10000">₹10,000</button>
+        <button type="button" class="chip-btn" data-amt="25000">₹25,000</button>
+        <button type="button" class="chip-btn" data-amt="50000">₹50,000</button>
+        <button type="button" class="chip-btn" data-amt="100000">₹1,00,000</button>
+      </div>
+
+      <div class="inp-row">
+        <div class="inp-group">
+          <label for="freq">Frequency</label>
+          <select id="freq" class="inp-box">
+            <option value="12" selected>Monthly</option>
+            <option value="4">Quarterly</option>
+            <option value="2">Half-Yearly</option>
+            <option value="1">Yearly</option>
+          </select>
+        </div>
+
+        <div class="inp-group">
+          <label for="rate">Growth rate (%)</label>
+          <input type="number" id="rate" class="inp-box" value="14" min="0" max="100" step="any">
+        </div>
+      </div>
+
+      <div class="inp-row">
+        <div class="inp-group">
+          <label for="payYears">Invest for (Years)</label>
+          <input type="number" id="payYears" class="inp-box" value="5" min="1" max="50" step="1">
+        </div>
+
+        <div class="inp-group">
+          <label for="stayYears">Stay invested for (Years)</label>
+          <input type="number" id="stayYears" class="inp-box" value="6" min="1" max="60" step="1">
+        </div>
+      </div>
+
+      <div class="extras-bar">
+        <span class="hint-note" id="termHint">Total holding tenure: 6 years (Investment period: 5 years)</span>
+        <div class="toggles-wrap">
+          <label class="toggle-lbl">
+            <input type="checkbox" id="ltcgToggle">
+            <span>LTCG Tax (Long Term Capital Gain)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Compact LTCG Tax Container -->
+      <div class="ltcg-box" id="ltcgBox" hidden>
+        <div class="ltcg-hd">
+          <span>Long Term Capital Gain (LTCG) Tax Settings</span>
+          <span id="ltcgEffRateBadge">Eff. Tax: 12.50%</span>
+        </div>
+        <div class="ltcg-grid">
+          <div class="ltcg-mini">
+            <label for="ltcgRate">LTCG Rate (%)</label>
+            <input type="number" id="ltcgRate" value="12.5" min="0" max="60" step="any">
+          </div>
+          <div class="ltcg-mini">
+            <label for="surchargeRate">Surcharge (%)</label>
+            <input type="number" id="surchargeRate" value="0" min="0" max="50" step="any">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Blue Result & Chart Panel -->
+    <div class="calc-right">
+      <div class="summary-col">
+        <div class="stat-card" id="getCard">
+          <div class="s-lbl">You Get</div>
+          <div class="s-val get" id="youGetVal">₹ 0</div>
+          <div class="s-sub" id="youGetExact">Exact: ₹ 0</div>
+        </div>
+
+        <div class="stat-card" id="payCard">
+          <div class="s-lbl">You Pay</div>
+          <div class="s-val pay" id="youPayVal">₹ 0</div>
+          <div class="s-sub" id="youPayExact">Exact: ₹ 0</div>
+        </div>
+
+        <div class="ltcg-result-card" id="ltcgRightCard" hidden>
+          <div class="ltcg-r-title">
+            <span>LTCG Deduction</span>
+            <span id="ltcgRateSummary">12.5% + 0% Sur.</span>
+          </div>
+          <div class="ltcg-r-row">
+            <span>LTCG Base Tax:</span>
+            <strong id="ltcgBaseTaxVal">₹ 0</strong>
+          </div>
+          <div class="ltcg-r-row">
+            <span>Surcharge Amt:</span>
+            <strong id="ltcgSurVal">₹ 0</strong>
+          </div>
+          <div class="ltcg-r-row">
+            <span>Total Tax Payable:</span>
+            <span class="tax-txt" id="ltcgTotalTaxVal">₹ 0</span>
+          </div>
+          <div class="ltcg-r-row" style="border-top:1px dashed #cbd5e1;padding-top:3px;margin-top:1px">
+            <span>You Keep (Net):</span>
+            <span class="net-txt" id="ltcgNetKeepVal">₹ 0</span>
+          </div>
+        </div>
+
+        <button type="button" class="buy-btn" id="buyNowBtn">Buy Now</button>
+      </div>
+
+      <div class="chart-col">
+        <div class="chart-plot" id="chartPlot">
+          <div class="y-axis-line"></div>
+          <div class="grid-lines"><span></span><span></span><span></span><span></span></div>
+          <div id="barsHost"></div>
+        </div>
+        <div class="x-ticks" id="xTicks">
+          <span>₹ 0</span>
+          <span>₹ 0</span>
+          <span>₹ 0</span>
+          <span>₹ 0</span>
+        </div>
+        <div class="chart-legend">
+          <span class="leg-item"><i class="leg-sq" style="background:var(--pink)"></i> You Pay</span>
+          <span class="leg-item"><i class="leg-sq" style="background:#ffffff"></i> You Get</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Half-Screen Breakdown Table & Right Companion -->
+  <section class="split-grid" id="scheduleSection">
+    <div class="panel-card">
+      <div class="sch-hd">
+        <h2>Year-by-Year Compounding Breakdown</h2>
+        <div class="hd-actions">
+          <button type="button" class="act-btn" id="copySummaryBtn">Copy Summary</button>
+          <button type="button" class="act-btn pri" id="savePdfBtn">Save as PDF (A4)</button>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>You Pay</th>
+              <th>Interest</th>
+              <th>Total Value</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-footer-bar">
+        <span class="row-info" id="rowCounter">Showing 1–6 of 6 years</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="see-more-btn" id="seeMoreBtn" hidden>See More (+10)</button>
+          <button type="button" class="act-btn" id="resetRowsBtn" hidden>Reset to 10</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="sch-hd">
+        <h2>Corpus Split &amp; Milestones</h2>
+        <span class="gain-pill" id="wealthGainPill">Gain: ₹ 0 (0%)</span>
+      </div>
+
+      <div class="donut-wrap">
+        <div class="donut-ring" id="donutRing">
+          <div class="donut-hole">
+            <strong id="donutGainPct">0%</strong>
+            <span>Wealth Gain</span>
+          </div>
+        </div>
+        <div class="donut-stats">
+          <div class="d-stat">
+            <span class="left-d"><i class="dot" style="background:var(--title-blue)"></i> Principal (You Pay)</span>
+            <span class="num-d" id="donutPayNum">₹ 0</span>
+          </div>
+          <div class="d-stat">
+            <span class="left-d"><i class="dot" style="background:var(--green)"></i> Compounding Gain</span>
+            <span class="num-d" id="donutGainNum" style="color:var(--green)">₹ 0</span>
+          </div>
+          <div class="d-stat">
+            <span class="left-d"><i class="dot" style="background:#0f172a"></i> Final Corpus</span>
+            <span class="num-d" id="donutTotalNum">₹ 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="milestones-box">
+        <h3>Key Compounding Milestones</h3>
+        <div class="m-grid">
+          <div class="m-tile">
+            <div class="m-k">Money Doubles Around</div>
+            <div class="m-v" id="msDouble">—</div>
+          </div>
+          <div class="m-tile">
+            <div class="m-k">Gain Exceeds Pay</div>
+            <div class="m-v" id="msGainCross">—</div>
+          </div>
+          <div class="m-tile">
+            <div class="m-k">Effective Annual Yield</div>
+            <div class="m-v" id="msCagr">—</div>
+          </div>
+          <div class="m-tile">
+            <div class="m-k">Total Installments</div>
+            <div class="m-v" id="msInst">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tax Benefits Under ULIP (Above Disclaimer) -->
+  <section class="info-doc-box tax-box" aria-label="Tax Benefits Under ULIP">
+    <h3>TAX BENEFITS UNDER ULIP</h3>
+    <h4>1. Tax Benefit on Investment – Section 80C</h4>
+    <ul>
+      <li>Eligible ULIP premiums qualify for tax deduction under Section 80C, subject to applicable conditions.</li>
+      <li>Maximum deduction limit: ₹1,50,000 per financial year (including other eligible 80C investments).</li>
+      <li>Applicable under the Old Tax Regime.</li>
+    </ul>
+    <h4>2. TAX-FREE MATURITY BENEFIT – Section 10(10D)</h4>
+    <ul>
+      <li>Enjoy tax-free maturity proceeds from your ULIP investment, subject to the conditions prescribed under Section 10(10D) of the Income Tax Act.</li>
+      <li>For ULIPs issued on or after 1st February 2021, the aggregate annual premium of eligible ULIPs must not exceed ₹2,50,000 to qualify for the premium-based maturity exemption.</li>
+      <li>Applicable premium-to-sum-assured conditions must also be satisfied.</li>
+    </ul>
+  </section>
+
+  <!-- Bottom Disclaimer -->
+  <section class="info-doc-box disc-box" aria-label="Disclaimer">
+    <p><strong>DISCLAIMER:</strong></p>
+    <p>The calculations and projected values presented in this sheet are purely illustrative and have been derived based on historical market performance and past return data. These figures are for informational and educational purposes only.</p>
+    <p>Actual market returns are subject to market fluctuations and may vary depending on market conditions, economic factors, fund performance, and other external variables.</p>
+    <p><strong>Past performance is not indicative of future returns.</strong> The projected values are not guaranteed and should not be considered as assured or promised returns. Actual investment value may be higher or lower than the estimated figures.</p>
+    <p>Investments in market-linked products are subject to market risks. Customers are advised to carefully assess their risk appetite and investment objectives before making any investment decision.</p>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="links">
+    <a href="https://wa.me/919507352847" target="_blank" rel="noopener" title="WhatsApp"><img src="https://img.icons8.com/color/48/whatsapp--v1.png" alt="WhatsApp"></a>
+    <a href="mailto:Mahfuzsiddique4way@gmail.com" title="Email"><img src="https://img.icons8.com/color/48/gmail-new.png" alt="Email"></a>
+    <a href="https://instagram.com/mahfuzsidd" target="_blank" rel="noopener" title="Instagram"><img src="https://img.icons8.com/color/48/instagram-new.png" alt="Instagram"></a>
+  </div>
+  <p>© 2026 NACH Pro</p>
+  <p class="designer">Designed by Mahfuz Siddiqui</p>
+</footer>
+
+<div id="toast" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let visibleLimit = 10;
+let latestYearlyData = [];
+let latestSummary = null;
+let toastTimer = null;
+
+function showToast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+
+function formatPdfINR(num) {
+  const rounded = Math.round(num);
+  return 'Rs. ' + rounded.toLocaleString('en-IN');
+}
+
+function formatExactINR(num) {
+  const rounded = Math.round(num);
+  return '₹ ' + rounded.toLocaleString('en-IN');
+}
+
+function formatCompactCardINR(num) {
+  const abs = Math.abs(num);
+  const sign = num < 0 ? '-' : '';
+  if (abs >= 1e7) {
+    const cr = abs / 1e7;
+    const str = cr >= 100 ? Math.round(cr).toLocaleString('en-IN') : cr.toFixed(2).replace(/\.?0+$/, '');
+    return `${sign}₹ ${str} Cr`;
+  }
+  if (abs >= 1e5) {
+    const l = abs / 1e5;
+    const str = l >= 100 ? l.toFixed(1).replace(/\.0$/, '') : l.toFixed(2).replace(/\.?0+$/, '');
+    return `${sign}₹ ${str} L`;
+  }
+  if (abs >= 1e4) {
+    const k = abs / 1e3;
+    return `${sign}₹ ${k.toFixed(1).replace(/\.0$/, '')} K`;
+  }
+  return `${sign}₹ ${Math.round(abs).toLocaleString('en-IN')}`;
+}
+
+function formatAxisINR(num) {
+  if (num >= 1e7) return '₹ ' + (num / 1e7).toFixed(1).replace(/\.0$/, '') + 'Cr';
+  if (num >= 1e5) return '₹ ' + (num / 1e5).toFixed(1).replace(/\.0$/, '') + 'L';
+  if (num >= 1e3) return '₹ ' + (num / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+  return '₹ ' + Math.round(num).toLocaleString('en-IN');
+}
+
+function calculateCompounding(enforceBounds = false) {
+  const installment = Math.max(0, parseFloat($('invAmt').value) || 0);
+  const freq = parseInt($('freq').value, 10) || 12;
+  const freqLabel = $('freq').options[$('freq').selectedIndex].text;
+  const annualRate = Math.max(0, parseFloat($('rate').value) || 0) / 100;
+
+  const rawPay = parseFloat($('payYears').value);
+  const rawStay = parseFloat($('stayYears').value);
+
+  let payYrs = Number.isFinite(rawPay) && rawPay >= 1 ? Math.min(50, Math.floor(rawPay)) : 1;
+  let stayYrs = Number.isFinite(rawStay) && rawStay >= 1 ? Math.min(60, Math.floor(rawStay)) : payYrs;
+
+  if (enforceBounds) {
+    if (!Number.isFinite(rawPay) || rawPay < 1) $('payYears').value = payYrs;
+    if (stayYrs < payYrs) stayYrs = payYrs;
+    $('stayYears').value = stayYrs;
+  } else if (stayYrs < payYrs) {
+    stayYrs = payYrs;
+  }
+
+  const useLtcg = $('ltcgToggle').checked;
+  const ltcgPct = Math.max(0, parseFloat($('ltcgRate').value) || 0);
+  const surPct = Math.max(0, parseFloat($('surchargeRate').value) || 0);
+
+  $('ltcgBox').hidden = !useLtcg;
+  $('ltcgRightCard').hidden = !useLtcg;
+
+  $('termHint').textContent = `Total holding tenure: ${stayYrs} ${stayYrs === 1 ? 'year' : 'years'} (Investment period: ${payYrs} ${payYrs === 1 ? 'year' : 'years'})`;
+
+  const periodRate = annualRate > 0 ? Math.pow(1 + annualRate, 1 / freq) - 1 : 0;
+
+  let corpus = 0;
+  let totalPaid = 0;
+  const yearlyData = [];
+
+  for (let yr = 1; yr <= stayYrs; yr++) {
+    let yrDeposit = 0;
+    for (let p = 0; p < freq; p++) {
+      if (yr <= payYrs) {
+        corpus += installment;
+        totalPaid += installment;
+        yrDeposit += installment;
+      }
+      corpus *= (1 + periodRate);
+    }
+    yearlyData.push({
+      year: yr,
+      yrDeposit,
+      paid: totalPaid,
+      value: corpus,
+      gain: Math.max(0, corpus - totalPaid)
+    });
+  }
+
+  const finalPaid = Math.round(totalPaid);
+  const finalGet = Math.round(yearlyData[yearlyData.length - 1]?.value || 0);
+  const totalGain = Math.max(0, finalGet - finalPaid);
+  const gainPct = finalPaid > 0 ? ((totalGain / finalPaid) * 100).toFixed(1) : '0.0';
+
+  const baseTax = totalGain * (ltcgPct / 100);
+  const surAmt = baseTax * (surPct / 100);
+  const totalTax = Math.round(baseTax + surAmt);
+  const netKeep = Math.max(0, finalGet - totalTax);
+  const effRate = (ltcgPct * (1 + surPct / 100)).toFixed(2);
+
+  if (useLtcg) {
+    $('ltcgEffRateBadge').textContent = `Eff. Tax: ${effRate}%`;
+    $('ltcgRateSummary').textContent = `${ltcgPct}% + ${surPct}% Sur.`;
+    $('ltcgBaseTaxVal').textContent = formatCompactCardINR(Math.round(baseTax));
+    $('ltcgSurVal').textContent = formatCompactCardINR(Math.round(surAmt));
+    $('ltcgTotalTaxVal').textContent = `${formatCompactCardINR(totalTax)} (${formatExactINR(totalTax)})`;
+    $('ltcgNetKeepVal').textContent = `${formatCompactCardINR(netKeep)} (${formatExactINR(netKeep)})`;
+  }
+
+  $('youGetVal').textContent = formatCompactCardINR(finalGet);
+  $('youGetExact').textContent = `Exact: ${formatExactINR(finalGet)}`;
+  $('getCard').title = formatExactINR(finalGet);
+
+  $('youPayVal').textContent = formatCompactCardINR(finalPaid);
+  $('youPayExact').textContent = `Exact: ${formatExactINR(finalPaid)}`;
+  $('payCard').title = formatExactINR(finalPaid);
+
+  $('wealthGainPill').textContent = `Gain: ${formatCompactCardINR(totalGain)} (+${gainPct}%)`;
+
+  latestYearlyData = yearlyData;
+  latestSummary = {
+    client: ($('clientName').value || '').trim() || 'Valued Client',
+    installment,
+    freqLabel,
+    freq,
+    ratePct: parseFloat($('rate').value) || 0,
+    payYrs,
+    stayYrs,
+    finalPaid,
+    finalGet,
+    totalGain,
+    gainPct,
+    useLtcg,
+    ltcgPct,
+    surPct,
+    effRate,
+    baseTax: Math.round(baseTax),
+    surAmt: Math.round(surAmt),
+    totalTax,
+    netKeep
+  };
+
+  renderBarChart(yearlyData);
+  renderTableRows();
+  renderDonutAndMilestones(yearlyData, finalPaid, finalGet, totalGain, parseFloat(gainPct), annualRate, installment, payYrs, freq);
+}
+
+function renderBarChart(yearlyData) {
+  const host = $('barsHost');
+  host.innerHTML = '';
+
+  let displayRows = yearlyData;
+  if (yearlyData.length > 6) {
+    const step = (yearlyData.length - 1) / 5;
+    const picked = new Set();
+    for (let i = 0; i < 6; i++) {
+      picked.add(yearlyData[Math.round(i * step)]);
+    }
+    displayRows = [...picked];
+  }
+  const descending = [...displayRows].reverse();
+
+  const maxVal = Math.max(1, ...descending.map(d => d.value));
+  const rawStep = maxVal / 3.2;
+  const mag = Math.pow(10, Math.floor(Math.log10(Math.max(1, rawStep))));
+  const niceStep = Math.ceil(rawStep / mag) * mag;
+  const axisMax = niceStep * 4;
+
+  $('xTicks').innerHTML = [1, 2, 3, 4]
+    .map(m => `<span>${formatAxisINR(niceStep * m)}</span>`)
+    .join('');
+
+  descending.forEach(d => {
+    const totalPct = Math.min(100, Math.max(2, (d.value / axisMax) * 100));
+    const payShare = d.value > 0 ? Math.min(100, (d.paid / d.value) * 100) : 100;
+    const gainShare = Math.max(0, 100 - payShare);
+
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <span class="bar-yr">${d.year}Y</span>
+      <div class="bar-track">
+        <div class="bar-stack" style="width:${totalPct.toFixed(2)}%">
+          <div class="seg-pay" style="width:${payShare.toFixed(2)}%"></div>
+          <div class="seg-gain" style="width:${gainShare.toFixed(2)}%"></div>
+        </div>
+        <span class="bar-val">${formatCompactCardINR(d.value)}</span>
+      </div>
+    `;
+    host.appendChild(row);
+  });
+}
+
+function renderTableRows() {
+  const total = latestYearlyData.length;
+  const shown = latestYearlyData.slice(0, visibleLimit);
+  $('scheduleBody').innerHTML = shown.map(d => `
+    <tr>
+      <td>Year ${d.year}</td>
+      <td>${formatCompactCardINR(Math.round(d.paid))}</td>
+      <td style="color:var(--green);font-weight:700">${formatCompactCardINR(Math.round(d.gain))}</td>
+      <td style="font-weight:800">${formatCompactCardINR(Math.round(d.value))}</td>
+    </tr>
+  `).join('');
+
+  const endNum = shown.length;
+  $('rowCounter').textContent = total > 0 ? `Showing 1–${endNum} of ${total} years` : '0 years';
+
+  const remaining = total - endNum;
+  $('seeMoreBtn').hidden = remaining <= 0;
+  if (remaining > 0) {
+    const nextChunk = Math.min(10, remaining);
+    $('seeMoreBtn').textContent = `See More (+${nextChunk})`;
+  }
+  $('resetRowsBtn').hidden = visibleLimit <= 10 || total <= 10;
+}
+
+function renderDonutAndMilestones(yearlyData, finalPaid, finalGet, totalGain, gainPctNum, annualRate, installment, payYrs, freq) {
+  const totalCorpus = Math.max(1, finalPaid + totalGain);
+  const gainDeg = Math.min(360, Math.round((totalGain / totalCorpus) * 360));
+  $('donutRing').style.background = `conic-gradient(var(--green) 0deg ${gainDeg}deg, var(--title-blue) ${gainDeg}deg 360deg)`;
+
+  $('donutGainPct').textContent = `${gainPctNum}%`;
+  $('donutPayNum').textContent = formatCompactCardINR(finalPaid);
+  $('donutGainNum').textContent = formatCompactCardINR(totalGain);
+  $('donutTotalNum').textContent = formatCompactCardINR(finalGet);
+
+  if (annualRate > 0) {
+    const rule72 = (72 / (annualRate * 100)).toFixed(1).replace(/\.0$/, '');
+    $('msDouble').textContent = `${rule72} Years`;
+  } else {
+    $('msDouble').textContent = 'At 0% Rate';
+  }
+
+  const crossRow = yearlyData.find(r => r.gain >= r.paid && r.paid > 0);
+  $('msGainCross').textContent = crossRow ? `Year ${crossRow.year}` : 'Not Yet';
+
+  $('msCagr').textContent = `${(annualRate * 100).toFixed(1).replace(/\.0$/, '')}% p.a.`;
+  $('msInst').textContent = `${installment > 0 ? (payYrs * freq) : 0} payments`;
+}
+
+function downloadSummaryA4Pdf() {
+  calculateCompounding(true);
+  if (!latestSummary || !window.jspdf || !window.jspdf.jsPDF) {
+    showToast('PDF library could not load. Please check internet.');
+    return;
+  }
+
+  const btn = $('savePdfBtn');
+  const prevText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Generating PDF...';
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const margin = 12;
+    const s = latestSummary;
+    const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+    // 1. Borderless Header Banner
+    doc.setFillColor(11, 102, 178);
+    doc.rect(margin, margin, pageW - margin * 2, 16, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12.5);
+    doc.text('INVESTMENT & COMPOUNDING SUMMARY', margin + 4, margin + 6.5);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.text(`Generated on: ${dateStr}`, pageW - margin - 4, margin + 6.5, { align: 'right' });
+    doc.text('Basis: Projected Nominal Return', margin + 4, margin + 12.2);
+
+    // 2. Bordered Summary Table
+    const summaryRows = [
+      ['Client Name', s.client, 'Investment Amount', `${formatPdfINR(s.installment)} (${s.freqLabel})`],
+      ['Invest for (Years)', `${s.payYrs} ${s.payYrs === 1 ? 'Year' : 'Years'}`, 'Stay invested for (Years)', `${s.stayYrs} ${s.stayYrs === 1 ? 'Year' : 'Years'}`],
+      ['Growth Rate', `${s.ratePct}% p.a.`, 'Profit / Gain', `${formatPdfINR(s.totalGain)} (+${s.gainPct}%)`],
+      ['Total You Pay', formatPdfINR(s.finalPaid), 'Final Corpus (You Get)', formatPdfINR(s.finalGet)]
+    ];
+    if (s.useLtcg) {
+      summaryRows.push([
+        'LTCG + Surcharge',
+        `${s.ltcgPct}% + ${s.surPct}% (${formatPdfINR(s.totalTax)})`,
+        'Net Corpus After Tax',
+        formatPdfINR(s.netKeep)
+      ]);
+    }
+
+    doc.autoTable({
+      startY: margin + 19,
+      theme: 'grid',
+      margin: { left: margin, right: margin },
+      head: [['Summary Field', 'Value', 'Summary Field', 'Value']],
+      body: summaryRows,
+      styles: {
+        font: 'helvetica',
+        fontSize: 8.5,
+        cellPadding: 2.5,
+        lineColor: [148, 163, 184],
+        lineWidth: 0.3,
+        textColor: [15, 23, 42],
+        halign: 'center',
+        valign: 'middle'
+      },
+      headStyles: {
+        fillColor: [15, 23, 42],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold',
+        halign: 'center',
+        valign: 'middle'
+      },
+      didParseCell: data => {
+        if (data.section === 'body') {
+          if (data.row.index === 2 && data.column.index === 3) {
+            data.cell.styles.textColor = [22, 163, 74];
+            data.cell.styles.fillColor = [240, 253, 244];
+            data.cell.styles.fontStyle = 'bold';
+          }
+          if (data.row.index === 3 && data.column.index === 3) {
+            data.cell.styles.textColor = [11, 102, 178];
+            data.cell.styles.fillColor = [239, 246, 255];
+            data.cell.styles.fontStyle = 'bold';
+          }
+          if (data.row.index === 4 && data.column.index === 3) {
+            data.cell.styles.textColor = [22, 163, 74];
+            data.cell.styles.fillColor = [240, 253, 244];
+            data.cell.styles.fontStyle = 'bold';
+          }
+        }
+      }
+    });
+
+    // 3. Year-by-Year Schedule Table
+    const tableRows = latestYearlyData.map(d => [
+      `Year ${d.year}`,
+      formatPdfINR(d.yrDeposit),
+      formatPdfINR(d.paid),
+      formatPdfINR(d.gain),
+      formatPdfINR(d.value)
+    ]);
+
+    doc.autoTable({
+      startY: doc.lastAutoTable.finalY + 4,
+      theme: 'grid',
+      margin: { left: margin, right: margin },
+      head: [['Year', 'Annual Deposit', 'Total You Pay', 'Interest / Profit', 'Corpus Value']],
+      body: tableRows,
+      styles: {
+        font: 'helvetica',
+        fontSize: 8,
+        cellPadding: 2.1,
+        lineColor: [148, 163, 184],
+        lineWidth: 0.25,
+        textColor: [15, 23, 42],
+        halign: 'center',
+        valign: 'middle'
+      },
+      headStyles: {
+        fillColor: [11, 102, 178],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold',
+        halign: 'center',
+        valign: 'middle'
+      },
+      alternateRowStyles: { fillColor: [248, 250, 252] },
+      columnStyles: {
+        0: { fontStyle: 'bold', halign: 'center', valign: 'middle' },
+        1: { halign: 'center', valign: 'middle' },
+        2: { halign: 'center', valign: 'middle' },
+        3: { textColor: [22, 163, 74], fontStyle: 'bold', halign: 'center', valign: 'middle' },
+        4: { textColor: [11, 102, 178], fontStyle: 'bold', halign: 'center', valign: 'middle' }
+      }
+    });
+
+    let curY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : 120) + 6;
+    const ensureSpace = needed => {
+      if (curY + needed > pageH - margin) {
+        doc.addPage();
+        curY = margin;
+      }
+    };
+
+    // 4. TAX BENEFITS UNDER ULIP (Plain Text Without Color Border)
+    const taxLines = [
+      { text: 'TAX BENEFITS UNDER ULIP', bold: true, size: 9.5, spaceAfter: 1.5 },
+      { text: '1. Tax Benefit on Investment - Section 80C', bold: true, size: 8.2, spaceAfter: 1 },
+      { text: '- Eligible ULIP premiums qualify for tax deduction under Section 80C, subject to applicable conditions.', bold: false, size: 7.5, spaceAfter: 0.8 },
+      { text: '- Maximum deduction limit: Rs. 1,50,000 per financial year (including other eligible 80C investments).', bold: false, size: 7.5, spaceAfter: 0.8 },
+      { text: '- Applicable under the Old Tax Regime.', bold: false, size: 7.5, spaceAfter: 2 },
+      { text: '2. TAX-FREE MATURITY BENEFIT - Section 10(10D)', bold: true, size: 8.2, spaceAfter: 1 },
+      { text: '- Enjoy tax-free maturity proceeds from your ULIP investment, subject to the conditions prescribed under Section 10(10D) of the Income Tax Act.', bold: false, size: 7.5, spaceAfter: 0.8 },
+      { text: '- For ULIPs issued on or after 1st February 2021, the aggregate annual premium of eligible ULIPs must not exceed Rs. 2,50,000 to qualify for the premium-based maturity exemption.', bold: false, size: 7.5, spaceAfter: 0.8 },
+      { text: '- Applicable premium-to-sum-assured conditions must also be satisfied.', bold: false, size: 7.5, spaceAfter: 4 }
+    ];
+
+    doc.setTextColor(30, 41, 59);
+    for (const blk of taxLines) {
+      doc.setFont('helvetica', blk.bold ? 'bold' : 'normal');
+      doc.setFontSize(blk.size);
+      const wrapped = doc.splitTextToSize(blk.text, pageW - margin * 2);
+      ensureSpace(wrapped.length * 3.4 + blk.spaceAfter);
+      doc.text(wrapped, pageW / 2, curY, { align: 'center' });
+      curY += wrapped.length * 3.4 + blk.spaceAfter;
+    }
+
+    // 5. DISCLAIMER (Plain Text Without Color Border, Below Tax Benefits)
+    const discLines = [
+      'DISCLAIMER:',
+      'The calculations and projected values presented in this sheet are purely illustrative and have been derived based on historical market performance and past return data. These figures are for informational and educational purposes only.',
+      'Actual market returns are subject to market fluctuations and may vary depending on market conditions, economic factors, fund performance, and other external variables.',
+      'Past performance is not indicative of future returns. The projected values are not guaranteed and should not be considered as assured or promised returns. Actual investment value may be higher or lower than the estimated figures.',
+      'Investments in market-linked products are subject to market risks. Customers are advised to carefully assess their risk appetite and investment objectives before making any investment decision.'
+    ];
+
+    doc.setTextColor(71, 85, 105);
+    for (let i = 0; i < discLines.length; i++) {
+      const isBold = i === 0 || i === 3;
+      doc.setFont('helvetica', isBold ? 'bold' : 'normal');
+      doc.setFontSize(7.4);
+      const wrapped = doc.splitTextToSize(discLines[i], pageW - margin * 2);
+      ensureSpace(wrapped.length * 3.3 + 1.2);
+      doc.text(wrapped, pageW / 2, curY, { align: 'center' });
+      curY += wrapped.length * 3.3 + 1.2;
+    }
+
+    const cleanClient = (s.client || 'Illustration').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Illustration';
+    doc.save(`${cleanClient}_Compounding_Summary.pdf`);
+    showToast('Downloaded A4 PDF Summary');
+  } catch (err) {
+    console.error(err);
+    showToast('Could not generate PDF file');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = prevText;
+  }
+}
+
+// Event listeners
+['invAmt', 'freq', 'rate', 'payYears', 'stayYears', 'ltcgRate', 'surchargeRate'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    if (['invAmt', 'freq', 'rate', 'payYears', 'stayYears'].includes(id)) visibleLimit = 10;
+    calculateCompounding(false);
+  });
+  $(id).addEventListener('change', () => {
+    if (['invAmt', 'freq', 'rate', 'payYears', 'stayYears'].includes(id)) visibleLimit = 10;
+    calculateCompounding(true);
+  });
+  $(id).addEventListener('blur', () => {
+    calculateCompounding(true);
+  });
+});
+
+$('ltcgToggle').addEventListener('change', () => calculateCompounding(true));
+
+document.querySelectorAll('.chip-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const amt = btn.dataset.amt;
+    $('invAmt').value = amt;
+    document.querySelectorAll('.chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+    visibleLimit = 10;
+    calculateCompounding(true);
+  });
+});
+
+$('seeMoreBtn').addEventListener('click', () => {
+  visibleLimit += 10;
+  renderTableRows();
+});
+
+$('resetRowsBtn').addEventListener('click', () => {
+  visibleLimit = 10;
+  renderTableRows();
+});
+
+$('buyNowBtn').addEventListener('click', () => {
+  $('scheduleSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+$('savePdfBtn').addEventListener('click', downloadSummaryA4Pdf);
+
+$('copySummaryBtn').addEventListener('click', async () => {
+  if (!latestSummary) return;
+  const s = latestSummary;
+  const lines = [
+    `Client: ${s.client}`,
+    `Investment: ${formatExactINR(s.installment)} (${s.freqLabel}) for ${s.payYrs} Yrs`,
+    `Stay Invested: ${s.stayYrs} Yrs @ ${s.ratePct}% p.a.`,
+    `Total You Pay: ${formatExactINR(s.finalPaid)}`,
+    `Total You Get: ${formatExactINR(s.finalGet)} (Gain: ${formatExactINR(s.totalGain)})`
+  ];
+  if (s.useLtcg) {
+    lines.push(`LTCG Tax (${s.ltcgPct}% + ${s.surPct}% Sur.): ${formatExactINR(s.totalTax)}`);
+    lines.push(`Net After Tax: ${formatExactINR(s.netKeep)}`);
+  }
+  const text = lines.join('\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    const old = $('copySummaryBtn').textContent;
+    $('copySummaryBtn').textContent = 'Copied ✓';
+    setTimeout(() => { $('copySummaryBtn').textContent = old; }, 1800);
+  } catch {
+    showToast('Summary ready to share');
+  }
+});
+
+calculateCompounding(true);
+</script>
+</body>
+</html>
