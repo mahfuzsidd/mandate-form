@@ -27,9 +27,10 @@ body{
   min-height:100vh;
   display:flex;
   flex-direction:column;
+  overflow-x:hidden;
 }
 
-/* Light Premium Scrollable Header (Matching index.html) */
+/* Light Premium Scrollable Header */
 #top{
   position:relative;
   background:#ffffff;
@@ -131,7 +132,7 @@ body{
   flex-wrap:wrap;
   background:#fff;
 }
-#fileTitle{color:var(--mut);font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:340px}
+#fileTitle{color:var(--mut);font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px}
 .actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
 .btn{border:1px solid #cbd5e1;background:#fff;color:var(--ink);border-radius:8px;padding:6px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:.12s}
 .btn:hover{background:#f8fafc;border-color:#94a3b8}
@@ -145,7 +146,7 @@ body{
 .ctrl-grp span{min-width:38px;text-align:center;font-size:11.5px;font-weight:700}
 
 /* Main Content */
-.main-wrap{flex:1;display:flex;flex-direction:column}
+.main-wrap{flex:1;display:flex;flex-direction:column;position:relative}
 #home{max-width:820px;margin:auto;padding:48px 16px;text-align:center}
 #home h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.6px;margin-bottom:10px}
 #home p.lead{color:var(--mut);font-size:15px;max-width:610px;margin:0 auto 26px}
@@ -154,9 +155,28 @@ body{
 #drop strong{display:block;font-size:17px;margin-top:10px}
 #drop span{color:var(--mut);font-size:13px}
 
-#work{display:grid;grid-template-columns:285px 1fr;flex:1}
-#side{background:#fff;border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:9px;max-height:calc(100vh - 60px);position:sticky;top:0;overflow-y:auto}
-.side-hd{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--mut)}
+/* Full-width workspace by default; dropdown drawer opens only when toggled */
+#work{position:relative;flex:1;display:flex;flex-direction:column;min-width:0}
+#fieldsDropdown{
+  position:fixed;
+  top:116px;
+  left:18px;
+  width:min(320px, calc(100vw - 36px));
+  max-height:min(440px, calc(100vh - 190px));
+  background:#ffffff;
+  border:1px solid #cbd5e1;
+  border-radius:14px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  overflow-y:auto;
+  z-index:35;
+  box-shadow:0 16px 40px rgba(15,23,42,.18);
+}
+.side-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--mut)}
+.close-dd{border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;cursor:pointer}
+.close-dd:hover{background:#e2e8f0}
 #searchInp{width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:12.5px}
 #fieldList{display:flex;flex-direction:column;gap:5px}
 .f-item{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
@@ -168,7 +188,17 @@ body{
 .f-item .val-m{font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .f-item .val-m.filled{color:#0f172a;font-weight:600}
 
-#canvasArea{position:relative;padding:20px 24px 96px;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:22px}
+#canvasArea{
+  position:relative;
+  flex:1;
+  width:100%;
+  padding:20px 16px 96px;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:22px;
+}
 .page-wrap{position:relative;background:#fff;box-shadow:0 6px 24px rgba(15,23,42,.14);flex:none}
 .page-wrap canvas{display:block;width:100%;height:100%}
 .overlay{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -239,12 +269,28 @@ body{
 .placed.sel .p-move,.placed.sel .p-del,.placed.sel .p-resize{display:grid;place-items:center}
 
 /* Bottom Floating Tool Dock */
-#dock{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:25;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 10px;box-shadow:0 10px 28px rgba(15,23,42,.16);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#dock{
+  position:fixed;
+  bottom:16px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:25;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:6px 10px;
+  box-shadow:0 10px 28px rgba(15,23,42,.16);
+  display:flex;
+  align-items:center;
+  gap:5px;
+  flex-wrap:wrap;
+  max-width:calc(100vw - 24px);
+}
 .d-btn{border:0;background:none;padding:7px 11px;border-radius:8px;font:600 12px/1.2 inherit;color:#334155;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .d-btn:hover{background:#f1f5f9}
 .d-btn.on{background:#eff6ff;color:var(--acc)}
 
-/* Original Responsive Footer (Matching index.html) */
+/* Footer */
 .footer{
   margin:16px 24px 18px;
   padding:16px 22px;
@@ -261,14 +307,14 @@ body{
 .footer .designer{color:var(--ink);font-weight:800}
 
 /* Signature Modal */
-#sigModal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:60;padding:16px}
-.modal-card{background:#fff;border-radius:16px;padding:20px;width:min(560px,100%);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+#sigModal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:60;padding:14px}
+.modal-card{background:#fff;border-radius:16px;padding:18px;width:min(560px,100%);max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.3)}
 .modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.sig-tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:10px}
-.stab{border:1px solid #cbd5e1;background:#f8fafc;color:#334155;padding:7px 14px;border-radius:8px;font:600 12.5px inherit;cursor:pointer}
+.sig-tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:10px;flex-wrap:wrap}
+.stab{border:1px solid #cbd5e1;background:#f8fafc;color:#334155;padding:7px 12px;border-radius:8px;font:600 12px inherit;cursor:pointer;flex:1 1 auto}
 .stab.on{background:var(--acc);border-color:var(--acc);color:#fff}
-#sigPad{width:100%;height:190px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;touch-action:none;cursor:crosshair;display:block}
-.upload-zone{border:2px dashed #93c5fd;border-radius:12px;padding:18px;text-align:center;background:#f8fafc;cursor:pointer}
+#sigPad{width:100%;height:180px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;touch-action:none;cursor:crosshair;display:block}
+.upload-zone{border:2px dashed #93c5fd;border-radius:12px;padding:16px;text-align:center;background:#f8fafc;cursor:pointer}
 .upload-zone:hover{background:#eff6ff;border-color:var(--acc)}
 .checker-bg{
   background-image:
@@ -279,33 +325,40 @@ body{
   background-size:16px 16px;
   background-position:0 0,0 8px,8px -8px,-8px 0;
   border:1px solid #cbd5e1;border-radius:10px;
-  min-height:140px;display:grid;place-items:center;padding:10px;margin-top:10px;
+  min-height:130px;display:grid;place-items:center;padding:10px;margin-top:10px;
 }
-#sigPreviewImg{max-width:100%;max-height:140px;object-fit:contain}
-.bg-ctrls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;font-weight:600;color:#334155}
-.bg-ctrls input[type="range"]{flex:1;min-width:120px}
-.modal-act{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#sigPreviewImg{max-width:100%;max-height:130px;object-fit:contain}
+.bg-ctrls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12px;font-weight:600;color:#334155}
+.bg-ctrls input[type="range"]{flex:1;min-width:110px}
+.modal-act{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
 
-#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;padding:8px 14px;border-radius:9px;font-size:12.5px;font-weight:600;z-index:70;box-shadow:0 8px 20px rgba(37,99,235,.28)}
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;padding:8px 14px;border-radius:9px;font-size:12.5px;font-weight:600;z-index:70;box-shadow:0 8px 20px rgba(37,99,235,.28);max-width:90vw;text-align:center}
 
-@media(max-width:820px){
-  #work{grid-template-columns:1fr}
-  #side{position:static;max-height:210px;border-right:0;border-bottom:1px solid var(--line)}
-  #fileTitle{display:none}
-}
-@media(max-width:680px){
+/* Mobile Responsive Styles */
+@media(max-width:768px){
   .prem-nav{padding:10px 12px}
-  .prem-nav-inner{flex-direction:column;align-items:flex-start;gap:10px}
-  .nav-pills{width:100%;justify-content:space-between}
-  .nav-link{padding:6px 10px;font-size:12px;flex:1 1 auto;justify-content:center}
-  .tool-strip{padding:8px 12px}
-  .footer{margin:12px 12px 14px;padding:14px 12px}
+  .prem-nav-inner{flex-direction:column;align-items:stretch;gap:8px}
+  .nav-pills{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+  .nav-link{padding:7px 8px;font-size:12px;justify-content:center}
+  .tool-strip{padding:8px 12px;gap:6px}
+  #fileTitle{display:none}
+  .actions{width:100%;margin-left:0;justify-content:flex-start;gap:5px}
+  .btn{padding:6px 9px;font-size:11.5px}
+  .ctrl-grp{padding:2px 4px}
+  .ctrl-grp button{min-width:20px;height:20px;font-size:12px}
+  .ctrl-grp span{min-width:34px;font-size:11px}
+  #home{padding:28px 12px}
+  #drop{padding:30px 12px}
+  #fieldsDropdown{top:auto;bottom:68px;left:12px;right:12px;width:auto;max-height:48vh}
+  #canvasArea{padding:14px 10px 110px}
+  #dock{bottom:10px;padding:5px 6px;gap:3px}
+  .d-btn{padding:6px 8px;font-size:11.5px}
+  .footer{margin:12px 12px 68px;padding:14px 12px}
 }
 </style>
 </head>
 <body>
 
-<!-- Light Premium Scrollable Header (Matching index.html) -->
 <header id="top">
   <div class="prem-nav">
     <div class="prem-nav-inner">
@@ -338,6 +391,7 @@ body{
   <div class="tool-strip">
     <div id="fileTitle">Upload a PDF form to start scanning &amp; filling</div>
     <div class="actions" id="docActions" hidden>
+      <button type="button" class="btn" id="toggleFieldsDd" aria-expanded="false" aria-controls="fieldsDropdown">▾ Fields (<span id="hdrFieldCount">0</span>)</button>
       <button type="button" class="btn" id="undoBtn" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
       <button type="button" class="btn" id="redoBtn" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
       <button type="button" class="btn on" id="capsBtn" title="Auto convert all typing to UPPERCASE">CAPS: ON</button>
@@ -374,10 +428,11 @@ body{
   </section>
 
   <main id="work" hidden>
-    <aside id="side">
+    <!-- Closed by default; opens only when user clicks Fields dropdown button -->
+    <aside id="fieldsDropdown" hidden aria-label="Detected Fields">
       <div class="side-hd">
-        <span>Detected Fields</span>
-        <span id="fillCount">0 / 0</span>
+        <span>Detected Fields (<span id="fillCount">0 / 0</span>)</span>
+        <button type="button" class="close-dd" id="closeFieldsDd">Close ✕</button>
       </div>
       <input type="search" id="searchInp" placeholder="Search field name...">
       <div id="fieldList"></div>
@@ -395,7 +450,7 @@ body{
   <button type="button" class="d-btn" data-mode="sig">✍ Add Sign</button>
 </div>
 
-<!-- Original Responsive Footer (Matching index.html) -->
+<!-- Footer -->
 <footer class="footer">
   <div class="links">
     <a href="https://wa.me/919507352847" target="_blank" rel="noopener" title="WhatsApp"><img src="https://img.icons8.com/color/48/whatsapp--v1.png" alt="WhatsApp"></a>
@@ -406,7 +461,7 @@ body{
   <p class="designer">Designed by Mahfuz Siddiqui</p>
 </footer>
 
-<!-- Add Sign Modal (Manual Draw + Photo Upload with Auto Remove-BG) -->
+<!-- Add Sign Modal -->
 <div id="sigModal" hidden>
   <div class="modal-card">
     <div class="modal-hd">
@@ -420,7 +475,7 @@ body{
     </div>
 
     <div id="panelDraw">
-      <canvas id="sigPad" width="520" height="190"></canvas>
+      <canvas id="sigPad" width="520" height="180"></canvas>
       <div style="font-size:12px;color:var(--mut);margin-top:6px">Draw your signature above using mouse, stylus, or finger.</div>
     </div>
 
@@ -476,8 +531,8 @@ let sigImg = null;
 let sigAspect = 0.38;
 let activeFieldId = null;
 let selectedPlaced = null;
+let fieldsDdOpen = false;
 
-// Undo / Redo Stacks
 let undoStack = [];
 let redoStack = [];
 let typingSnapTimer = null;
@@ -490,6 +545,17 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, 2500);
 }
+
+/* ---------- Detected Fields Dropdown Toggle (Closed by default) ---------- */
+function setFieldsDropdown(open) {
+  fieldsDdOpen = Boolean(open);
+  $('#fieldsDropdown').hidden = !fieldsDdOpen;
+  $('#toggleFieldsDd').classList.toggle('on', fieldsDdOpen);
+  $('#toggleFieldsDd').setAttribute('aria-expanded', String(fieldsDdOpen));
+  if (fieldsDdOpen) renderSidebar();
+}
+$('#toggleFieldsDd').onclick = () => setFieldsDropdown(!fieldsDdOpen);
+$('#closeFieldsDd').onclick = () => setFieldsDropdown(false);
 
 const formatCase = str => autoCaps ? String(str || '').toUpperCase() : String(str || '');
 
@@ -538,7 +604,7 @@ function applySnapshot(snapStr) {
     p.placed = saved.placed || [];
     drawPageLayer(p.pageIndex);
   });
-  renderSidebar();
+  if (fieldsDdOpen) renderSidebar();
   updateHistoryButtons();
 }
 
@@ -623,7 +689,7 @@ $('#capsBtn').onclick = () => {
       p.placed.forEach(it => { if (it.kind === 'text') it.text = it.text.toUpperCase(); });
       drawPageLayer(p.pageIndex);
     });
-    renderSidebar();
+    if (fieldsDdOpen) renderSidebar();
   }
   showToast(autoCaps ? 'CAPS ON — typing in BLOCK LETTERS' : 'CAPS OFF');
 };
@@ -647,6 +713,7 @@ async function loadPdf(file) {
   undoStack = [];
   redoStack = [];
   updateHistoryButtons();
+  setFieldsDropdown(false);
   setMode('fill');
 
   pages = [];
@@ -687,6 +754,7 @@ window.addEventListener('drop', e => {
 $('#newBtn').onclick = () => {
   pdfDoc = null; pdfBytes = null; pages = []; activeFieldId = null; selectedPlaced = null;
   undoStack = []; redoStack = []; updateHistoryButtons();
+  setFieldsDropdown(false);
   $('#work').hidden = true;
   $('#docActions').hidden = true;
   $('#dock').hidden = true;
@@ -1187,13 +1255,14 @@ async function detectAllFields() {
     total += p.fields.length;
     drawPageLayer(p.pageIndex);
   }
-  renderSidebar();
-  showToast(total ? `${total} fields detected & aligned` : 'No fields found — use Tap & Type anywhere');
+  updateFieldCounter();
+  if (fieldsDdOpen) renderSidebar();
+  showToast(total ? `${total} fields detected. Click "Fields" to browse.` : 'No fields found — use Tap & Type anywhere');
 }
 
 $('#rescanBtn').onclick = detectAllFields;
 
-/* ---------- Draw Overlay & Sidebar ---------- */
+/* ---------- Draw Overlay & Dropdown Field List ---------- */
 function drawPageLayer(pageIndex) {
   const ov = document.querySelector(`.overlay[data-page="${pageIndex}"]`);
   if (!ov) return;
@@ -1220,7 +1289,8 @@ function drawPageLayer(pageIndex) {
         f.val = !f.val;
         activeFieldId = f.id;
         drawPageLayer(pageIndex);
-        renderSidebar();
+        updateFieldCounter();
+        if (fieldsDdOpen) renderSidebar();
       });
     } else if (f.type === 'comb') {
       const grid = document.createElement('div');
@@ -1259,7 +1329,8 @@ function drawPageLayer(pageIndex) {
         f.val = val;
         inp.value = val;
         syncCells();
-        renderSidebar();
+        updateFieldCounter();
+        if (fieldsDdOpen) renderSidebar();
         scheduleTypingUndo(beforeSnap);
         if (val.length === f.cells) {
           const idx = p.fields.indexOf(f);
@@ -1306,7 +1377,8 @@ function drawPageLayer(pageIndex) {
           inp.value = val;
           try { inp.setSelectionRange(pos, pos); } catch {}
         }
-        renderSidebar();
+        updateFieldCounter();
+        if (fieldsDdOpen) renderSidebar();
         scheduleTypingUndo(beforeSnap);
       });
       inp.addEventListener('pointerdown', e => {
@@ -1505,17 +1577,23 @@ function fillTodayIntoField(pageIndex, f) {
     f.val = `${dd}/${mm}/${yyyy}`;
   }
   drawPageLayer(pageIndex);
-  renderSidebar();
+  updateFieldCounter();
+  if (fieldsDdOpen) renderSidebar();
   setMode('fill');
   showToast(`Filled date: ${dd}/${mm}/${yyyy}`);
 }
 
-function renderSidebar() {
-  const q = ($('#searchInp').value || '').trim().toLowerCase();
+function updateFieldCounter() {
   const all = pages.flatMap(p => p.fields);
   const filled = all.filter(f => f.type === 'chk' ? Boolean(f.val) : Boolean((f.val || '').trim())).length;
+  $('#hdrFieldCount').textContent = `${filled}/${all.length}`;
   $('#fillCount').textContent = `${filled} / ${all.length}`;
+}
 
+function renderSidebar() {
+  updateFieldCounter();
+  const q = ($('#searchInp').value || '').trim().toLowerCase();
+  const all = pages.flatMap(p => p.fields);
   const list = $('#fieldList');
   list.innerHTML = '';
 
@@ -1624,7 +1702,7 @@ function onOverlayDown(e, pageIndex) {
   }
 }
 
-/* ---------- Add Sign Modal (Manual Draw + Photo Upload with Auto Remove-BG) ---------- */
+/* ---------- Add Sign Modal ---------- */
 const sigPad = $('#sigPad');
 const sctx = sigPad.getContext('2d');
 let drawingSig = false, hasSigInk = false;
@@ -1843,7 +1921,8 @@ $('#clearBtn').onclick = () => {
   activeFieldId = null;
   selectedPlaced = null;
   pages.forEach(p => drawPageLayer(p.pageIndex));
-  renderSidebar();
+  updateFieldCounter();
+  if (fieldsDdOpen) renderSidebar();
   showToast('Cleared all filled entries');
 };
 
