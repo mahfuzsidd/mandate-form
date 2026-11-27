@@ -201,7 +201,7 @@ body{
 }
 .page-wrap{position:relative;background:#fff;box-shadow:0 6px 24px rgba(15,23,42,.14);flex:none}
 .page-wrap canvas{display:block;width:100%;height:100%}
-.overlay{position:absolute;left:0;top:0;transform-origin:0 0}
+.overlay{position:absolute;left:0;top:0;transform-origin:0 0;touch-action:pan-x pan-y pinch-zoom}
 .overlay.tap-cursor{cursor:text}
 
 /* Form fields */
@@ -239,19 +239,19 @@ body{
 .fld.chk svg{width:82%;height:82%;pointer-events:none}
 
 /* Free placed draggable & resizable items */
-.placed{position:absolute;user-select:none;z-index:9;cursor:move}
+.placed{position:absolute;user-select:none;-webkit-user-select:none;z-index:9;cursor:move;touch-action:none}
 .placed.sel{outline:1.5px dashed var(--acc);background:rgba(37,99,235,.04)}
 .placed .p-text{
   outline:none;white-space:pre;line-height:1.15;
   font-family:Helvetica,Arial,sans-serif;font-weight:600;
-  min-width:28px;min-height:14px;color:#0f172a;padding:1px 4px;
-  cursor:text;
+  min-width:34px;min-height:16px;color:#0f172a;padding:2px 5px;
+  cursor:text;touch-action:manipulation;
 }
-.placed .p-text:focus{background:rgba(239,246,255,.92);border-radius:2px}
+.placed .p-text:focus{background:rgba(239,246,255,.95);border-radius:2px}
 .placed img,.placed svg{display:block;width:100%;height:100%;pointer-events:none}
 .p-move{
   position:absolute;left:-22px;top:50%;transform:translateY(-50%);
-  width:19px;height:19px;border-radius:5px;border:0;background:var(--acc);color:#fff;
+  width:20px;height:20px;border-radius:5px;border:0;background:var(--acc);color:#fff;
   font-size:11px;font-weight:700;cursor:grab;display:none;place-items:center;
   box-shadow:0 1px 4px rgba(0,0,0,.25);
 }
@@ -416,7 +416,7 @@ body{
 <div class="main-wrap">
   <section id="home">
     <h1>Scanner &amp; Filler</h1>
-    <p class="lead">Upload any PDF form. Automatically detects text boxes, date slots (DD/MM/YYYY), comb grids, checkboxes, and underlines — plus Add Sign with automatic background removal.</p>
+    <p class="lead">Upload any PDF form. Automatically detects text boxes, date slots (DD/MM/YYYY), comb grids, checkboxes, and underlines — plus Pencil text tool, Hold-to-Text, and Add Sign with background removal.</p>
     <div id="drop" tabindex="0" role="button" aria-label="Upload PDF form">
       <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto">
         <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/>
@@ -444,13 +444,13 @@ body{
 <!-- Floating Tool Dock -->
 <div id="dock" hidden>
   <button type="button" class="d-btn on" data-mode="fill">Fill Fields</button>
-  <button type="button" class="d-btn" data-mode="tap">Tap &amp; Type</button>
+  <button type="button" class="d-btn" data-mode="pencil" id="pencilBtn" title="Manual Text Tool (or press & hold on page)">✎ Pencil Text</button>
   <button type="button" class="d-btn" data-mode="tick">Tick ✓</button>
   <button type="button" class="d-btn" data-mode="date">Today's Date</button>
   <button type="button" class="d-btn" data-mode="sig">✍ Add Sign</button>
 </div>
 
-<!-- Footer -->
+<!-- Original Responsive Footer -->
 <footer class="footer">
   <div class="links">
     <a href="https://wa.me/919507352847" target="_blank" rel="noopener" title="WhatsApp"><img src="https://img.icons8.com/color/48/whatsapp--v1.png" alt="WhatsApp"></a>
@@ -524,7 +524,7 @@ let pdfBytes = null;
 let fileBase = 'form';
 let pages = [];
 let zoom = 1;
-let mode = 'fill';
+let mode = 'fill'; // 'fill' | 'pencil' | 'tick' | 'date' | 'sig'
 let autoCaps = true;
 let activeFontSize = 12;
 let sigImg = null;
@@ -536,6 +536,11 @@ let fieldsDdOpen = false;
 let undoStack = [];
 let redoStack = [];
 let typingSnapTimer = null;
+
+// Hold-to-open-text timer & touch tracking for mobile desktop view
+let holdTimer = null;
+let holdStartPt = null;
+let holdTriggered = false;
 
 let toastTimer = null;
 function showToast(msg) {
@@ -789,13 +794,15 @@ async function renderPages() {
     await pg.render({ canvasContext: ctx, viewport: vp }).promise;
 
     const ov = document.createElement('div');
-    ov.className = 'overlay' + (mode === 'tap' ? ' tap-cursor' : '');
+    ov.className = 'overlay' + (mode === 'pencil' ? ' tap-cursor' : '');
     ov.dataset.page = p.pageIndex;
     ov.style.width = `${p.width}px`;
     ov.style.height = `${p.height}px`;
     ov.style.transform = `scale(${zoom})`;
     ov.addEventListener('pointerdown', e => onOverlayDown(e, p.pageIndex));
-    ov.addEventListener('dblclick', e => onOverlayDblClick(e, p.pageIndex));
+    ov.addEventListener('pointermove', e => onOverlayMove(e));
+    ov.addEventListener('pointerup', e => onOverlayUp(e, p.pageIndex));
+    ov.addEventListener('pointercancel', () => clearTimeout(holdTimer));
 
     wrap.append(cv, ov);
     area.appendChild(wrap);
@@ -1257,7 +1264,7 @@ async function detectAllFields() {
   }
   updateFieldCounter();
   if (fieldsDdOpen) renderSidebar();
-  showToast(total ? `${total} fields detected. Click "Fields" to browse.` : 'No fields found — use Tap & Type anywhere');
+  showToast(total ? `${total} fields detected. Click "Fields" to browse.` : 'No fields found — use Pencil or Hold on page');
 }
 
 $('#rescanBtn').onclick = detectAllFields;
@@ -1285,6 +1292,7 @@ function drawPageLayer(pageIndex) {
         : '';
       el.addEventListener('pointerdown', e => {
         e.stopPropagation();
+        clearTimeout(holdTimer);
         pushUndo();
         f.val = !f.val;
         activeFieldId = f.id;
@@ -1346,6 +1354,7 @@ function drawPageLayer(pageIndex) {
       inp.addEventListener('keyup', syncCells);
       inp.addEventListener('pointerdown', e => {
         e.stopPropagation();
+        clearTimeout(holdTimer);
         if (mode === 'date') {
           e.preventDefault();
           fillTodayIntoField(pageIndex, f);
@@ -1383,6 +1392,7 @@ function drawPageLayer(pageIndex) {
       });
       inp.addEventListener('pointerdown', e => {
         e.stopPropagation();
+        clearTimeout(holdTimer);
         if (mode === 'date') {
           e.preventDefault();
           fillTodayIntoField(pageIndex, f);
@@ -1440,6 +1450,7 @@ function drawPageLayer(pageIndex) {
       });
       textEl.addEventListener('pointerdown', e => {
         e.stopPropagation();
+        clearTimeout(holdTimer);
         selectedPlaced = { pageIndex, idx };
         activeFontSize = item.size || activeFontSize;
         $('#fontVal').textContent = `${Math.round(activeFontSize)}px`;
@@ -1466,6 +1477,7 @@ function drawPageLayer(pageIndex) {
     del.textContent = '×';
     del.addEventListener('pointerdown', e => {
       e.stopPropagation();
+      clearTimeout(holdTimer);
       pushUndo();
       p.placed.splice(idx, 1);
       selectedPlaced = null;
@@ -1483,6 +1495,7 @@ function drawPageLayer(pageIndex) {
       if (item.kind === 'text' && e.target === textEl) return;
       e.stopPropagation();
       e.preventDefault();
+      clearTimeout(holdTimer);
       pushUndo();
       selectedPlaced = { pageIndex, idx };
       if (item.kind === 'text') {
@@ -1515,6 +1528,7 @@ function drawPageLayer(pageIndex) {
     resizer.addEventListener('pointerdown', e => {
       e.stopPropagation();
       e.preventDefault();
+      clearTimeout(holdTimer);
       pushUndo();
       const startY = e.clientY;
       const startX = e.clientX;
@@ -1626,13 +1640,13 @@ function highlightSidebar(fid) {
 
 $('#searchInp').oninput = renderSidebar;
 
-/* ---------- Dock Modes ---------- */
+/* ---------- Dock Modes: Pencil Manual Text + Hold-to-Open-Text ---------- */
 function setMode(next) {
   mode = next;
   document.querySelectorAll('.d-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === next));
-  document.querySelectorAll('.overlay').forEach(ov => ov.classList.toggle('tap-cursor', next === 'tap'));
-  if (next === 'tap') showToast('Tap anywhere on the form to type extra text');
-  if (next === 'date') showToast("Tap any date box or blank spot to insert today's date");
+  document.querySelectorAll('.overlay').forEach(ov => ov.classList.toggle('tap-cursor', next === 'pencil'));
+  if (next === 'pencil') showToast('Tap anywhere on page to type (or press & hold anytime)');
+  if (next === 'date') showToast("Tap any date box or spot to insert today's date");
 }
 
 document.querySelectorAll('.d-btn').forEach(b => {
@@ -1643,7 +1657,7 @@ document.querySelectorAll('.d-btn').forEach(b => {
   };
 });
 
-function addTapTextAt(pageIndex, x, y) {
+function createManualTextAt(pageIndex, x, y) {
   pushUndo();
   const p = pages[pageIndex];
   const idx = p.placed.length;
@@ -1652,29 +1666,41 @@ function addTapTextAt(pageIndex, x, y) {
   drawPageLayer(pageIndex);
   const ov = document.querySelector(`.overlay[data-page="${pageIndex}"]`);
   const lastText = ov && ov.querySelector('.placed:last-child .p-text');
-  if (lastText) setTimeout(() => lastText.focus(), 0);
-}
-
-function onOverlayDblClick(e, pageIndex) {
-  if (e.target.closest('.fld,.placed')) return;
-  const r = e.currentTarget.getBoundingClientRect();
-  addTapTextAt(pageIndex, (e.clientX - r.left) / zoom, (e.clientY - r.top) / zoom);
+  if (lastText) {
+    setTimeout(() => {
+      lastText.focus();
+    }, 10);
+  }
+  if (navigator.vibrate) {
+    try { navigator.vibrate(25); } catch {}
+  }
 }
 
 function onOverlayDown(e, pageIndex) {
+  if (e.target.closest('.fld,.placed')) return;
   const ov = e.currentTarget;
   const r = ov.getBoundingClientRect();
   const x = (e.clientX - r.left) / zoom;
   const y = (e.clientY - r.top) / zoom;
 
-  selectedPlaced = null;
-  drawPageLayer(pageIndex);
+  holdTriggered = false;
+  holdStartPt = { x: e.clientX, y: e.clientY, pageIndex, pageX: x, pageY: y };
+
+  clearTimeout(holdTimer);
+  holdTimer = setTimeout(() => {
+    holdTriggered = true;
+    createManualTextAt(pageIndex, x, y);
+    showToast('Hold detected — manual text opened');
+  }, 450);
+
+  if (selectedPlaced) {
+    selectedPlaced = null;
+    drawPageLayer(pageIndex);
+  }
 
   const p = pages[pageIndex];
-  if (mode === 'tap') {
-    e.preventDefault();
-    addTapTextAt(pageIndex, x, y);
-  } else if (mode === 'date') {
+  if (mode === 'date') {
+    clearTimeout(holdTimer);
     pushUndo();
     const today = new Date().toLocaleDateString('en-GB');
     const idx = p.placed.length;
@@ -1683,6 +1709,7 @@ function onOverlayDown(e, pageIndex) {
     drawPageLayer(pageIndex);
     setMode('fill');
   } else if (mode === 'tick') {
+    clearTimeout(holdTimer);
     pushUndo();
     const idx = p.placed.length;
     p.placed.push({ kind: 'tick', x: x - 9, y: y - 9, w: 18, h: 18 });
@@ -1690,6 +1717,7 @@ function onOverlayDown(e, pageIndex) {
     drawPageLayer(pageIndex);
     setMode('fill');
   } else if (mode === 'sig') {
+    clearTimeout(holdTimer);
     if (!sigImg) return openSigModal();
     pushUndo();
     const w = 140;
@@ -1699,6 +1727,31 @@ function onOverlayDown(e, pageIndex) {
     selectedPlaced = { pageIndex, idx };
     drawPageLayer(pageIndex);
     setMode('fill');
+  }
+}
+
+function onOverlayMove(e) {
+  if (!holdStartPt) return;
+  const dist = Math.hypot(e.clientX - holdStartPt.x, e.clientY - holdStartPt.y);
+  // Cancel hold if user is scrolling/dragging across screen
+  if (dist > 8) {
+    clearTimeout(holdTimer);
+    holdStartPt = null;
+  }
+}
+
+function onOverlayUp(e, pageIndex) {
+  clearTimeout(holdTimer);
+  const start = holdStartPt;
+  holdStartPt = null;
+  if (holdTriggered || !start) return;
+
+  // Single tap in Pencil mode opens manual text immediately (works cleanly in mobile desktop view)
+  if (mode === 'pencil') {
+    const dist = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+    if (dist <= 10) {
+      createManualTextAt(pageIndex, start.pageX, start.pageY);
+    }
   }
 }
 
